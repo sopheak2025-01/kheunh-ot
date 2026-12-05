@@ -9,6 +9,7 @@ import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { validatePassword } from "../../lib/validation";
 import { updateAccountProfile, changeProfilePhoto, changePassword, deleteAccount } from "../../services/profile";
 import { describeError } from "../../lib/firebaseErrors";
+import PasswordInput from "../../components/ui/PasswordInput";
 
 const CARD_TITLE = { fontSize: "1.15rem", fontWeight: 700, marginBottom: "1.25rem" };
 
@@ -151,11 +152,11 @@ function PasswordCard() {
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="prof-new-pass">New Password <span className="required">*</span></label>
-          <input id="prof-new-pass" type="password" className="form-control" required placeholder="Minimum 8 characters" autoComplete="new-password" value={pass.next} onChange={(e) => setPass(p => ({ ...p, next: e.target.value }))} />
+          <PasswordInput id="prof-new-pass" required placeholder="Minimum 8 characters" autoComplete="new-password" value={pass.next} onChange={(e) => setPass(p => ({ ...p, next: e.target.value }))} />
         </div>
         <div className="form-group">
           <label htmlFor="prof-confirm-pass">Confirm New Password <span className="required">*</span></label>
-          <input id="prof-confirm-pass" type="password" className="form-control" required placeholder="Re-enter new password" autoComplete="new-password" value={pass.confirm} onChange={(e) => setPass(p => ({ ...p, confirm: e.target.value }))} />
+          <PasswordInput id="prof-confirm-pass" required placeholder="Re-enter new password" autoComplete="new-password" value={pass.confirm} onChange={(e) => setPass(p => ({ ...p, confirm: e.target.value }))} />
         </div>
         <button type="submit" className="btn btn-outline" style={{ marginTop: "0.5rem" }} disabled={busy}>
           <i className="fa-solid fa-key" /> Update Password
@@ -187,7 +188,7 @@ function DeleteAccountModal({ onClose }) {
       <p>Are you sure you want to delete your KHEUNH-OT account? Your reports, photos and notifications will be permanently removed.</p>
       <div className="form-group" style={{ marginTop: "1rem" }}>
         <label htmlFor="del-pass">Confirm your password</label>
-        <input id="del-pass" type="password" className="form-control" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput id="del-pass" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
     </Modal>
   );

@@ -9,6 +9,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { loginUser, sendPasswordReset } from "../services/auth";
 import { validateEmail } from "../lib/validation";
 import { describeError } from "../lib/firebaseErrors";
+import PasswordInput from "../components/ui/PasswordInput";
 
 const SUSPENDED_MESSAGE = "This account has been suspended. Please contact Campus Security.";
 
@@ -115,7 +116,7 @@ export default function Login() {
               Forgot password?
             </button>
           </div>
-          <input id="login-password" type="password" className="form-control" required placeholder="••••••••" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="login-password" required placeholder="••••••••" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
 
         <BusyButton type="submit" busy={busy} busyText="Signing in..." className="btn btn-primary btn-lg" style={{ width: "100%", marginTop: "1rem" }}>

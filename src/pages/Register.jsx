@@ -7,6 +7,7 @@ import { useToast } from "../context/ToastContext";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { validateEmail, validatePassword } from "../lib/validation";
 import { describeError } from "../lib/firebaseErrors";
+import PasswordInput from "../components/ui/PasswordInput";
 
 function registerErrorMessage(error) {
   if (isAuthNotConfigured(error)) return <FirebaseAuthSetupHelp action="user sign-up" />;
@@ -71,11 +72,11 @@ export default function Register() {
         </div>
         <div className="form-group">
           <label htmlFor="reg-password">Password <span className="required">*</span></label>
-          <input id="reg-password" type="password" className="form-control" required placeholder="At least 8 characters" autoComplete="new-password" {...field("password")} />
+          <PasswordInput id="reg-password" required placeholder="At least 8 characters" autoComplete="new-password" {...field("password")} />
         </div>
         <div className="form-group">
           <label htmlFor="reg-confirm">Confirm Password <span className="required">*</span></label>
-          <input id="reg-confirm" type="password" className="form-control" required placeholder="Re-enter password" autoComplete="new-password" {...field("confirm")} />
+          <PasswordInput id="reg-confirm" required placeholder="Re-enter password" autoComplete="new-password" {...field("confirm")} />
         </div>
         <div className="form-group" style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start", marginTop: "1rem" }}>
           <input id="reg-terms" type="checkbox" required style={{ marginTop: "0.25rem" }} checked={form.terms} onChange={(e) => setForm(f => ({ ...f, terms: e.target.checked }))} />
