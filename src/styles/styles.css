@@ -1168,3 +1168,10 @@ button, input, select, textarea {
   outline: 2px solid var(--secondary);
   outline-offset: 1px;
 }
+
+/* Claim status box on the item page */
+.my-claim-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+}

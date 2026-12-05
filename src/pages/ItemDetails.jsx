@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Modal from "../components/ui/Modal";
-import { TypeBadge } from "../components/ui/Badges";
+import { TypeBadge, ClaimStatusBadge } from "../components/ui/Badges";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -12,7 +12,7 @@ import { safeImageURL } from "../lib/links";
 import { isAdmin } from "../services/auth";
 import { categoryImage } from "../services/categories";
 import { getReportById, setReportStatus, deleteReport } from "../services/reports";
-import { submitClaim } from "../services/claims";
+import { submitClaim, getMyClaimForReport, CLAIM_STATUS } from "../services/claims";
 import { flagReport, FLAG_REASONS } from "../services/contentReports";
 import { describeError, isPermissionError } from "../lib/firebaseErrors";
 
@@ -28,7 +28,7 @@ function Meta({ label, children }) {
   );
 }
 
-function ClaimModal({ report, user, onClose }) {
+function ClaimModal({ report, user, onClose, onSubmitted }) {
   const showToast = useToast();
   const [description, setDescription] = useState("");
   const [contact, setContact] = useState("");
@@ -40,7 +40,8 @@ function ClaimModal({ report, user, onClose }) {
     }
     try {
       await submitClaim({ report, privateDescription: description, contactPreference: contact.trim(), user });
-      showToast("Ownership claim submitted for administrative review!", "success");
+      showToast("Claim submitted! An administrator will review it. Track it under My Claims.", "success");
+      onSubmitted?.();
     } catch (err) {
       showToast("Could not submit claim: " + describeError(err), "danger");
       return false;
@@ -61,6 +62,35 @@ function ClaimModal({ report, user, onClose }) {
         <input id="claim-contact" type="text" className="form-control" placeholder="e.g. Student email or phone" value={contact} onChange={(e) => setContact(e.target.value)} />
       </div>
     </Modal>
+  );
+}
+
+const CLAIM_MESSAGES = {
+  [CLAIM_STATUS.PENDING]: "Your claim is waiting for an administrator to review your proof of ownership.",
+  [CLAIM_STATUS.UNDER_REVIEW]: "An administrator is reviewing your claim and may need more information.",
+  [CLAIM_STATUS.APPROVED]: "Your claim was approved! Follow the pickup instructions below.",
+  [CLAIM_STATUS.REJECTED]: "Your claim was not approved. You can submit a new claim with more identifying details.",
+  [CLAIM_STATUS.COMPLETED]: "This item has been returned to you."
+};
+
+function MyClaimPanel({ claim }) {
+  const tone = claim.status === CLAIM_STATUS.REJECTED ? "#fef2f2" : claim.status === CLAIM_STATUS.PENDING || claim.status === CLAIM_STATUS.UNDER_REVIEW ? "#fffbeb" : "#f0fdf4";
+  return (
+    <div className="my-claim-panel" style={{ background: tone }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+        <strong><i className="fa-solid fa-handshake" /> Your claim</strong>
+        <ClaimStatusBadge status={claim.status} />
+      </div>
+      <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-sub)" }}>
+        Submitted {formatDate(claim.createdAt)}. {CLAIM_MESSAGES[claim.status]}
+      </p>
+      {claim.adminNote && (
+        <p style={{ margin: "0.5rem 0 0", fontSize: "0.9rem", color: "var(--primary)" }}>
+          <strong>Staff note:</strong> {claim.adminNote}
+        </p>
+      )}
+      <Link to="/claims" className="btn btn-outline btn-sm" style={{ marginTop: "0.75rem" }}>View My Claims</Link>
+    </div>
   );
 }
 
@@ -100,6 +130,11 @@ export default function ItemDetails() {
   const { user, profile } = useAuth();
   const { data: report, loading, error, reload } = useLoader(() => getReportById(id), [id]);
   const [modal, setModal] = useState(null); // "claim" | "flag" | "delete" | null
+  const { data: myClaim, reload: reloadMyClaim } = useLoader(
+    () => (user ? getMyClaimForReport(user.uid, id).catch(() => null) : null),
+    [user?.uid, id],
+    null
+  );
   useDocumentTitle(report?.itemName || "Item Details");
 
   if (loading && !report) {
@@ -127,8 +162,11 @@ export default function ItemDetails() {
   }
 
   const canManage = !!user && (user.uid === report.userId || isAdmin(profile));
-  const canClaim = !canManage && report.reportType === "found" && report.status !== "resolved";
   const resolved = report.status === "resolved";
+  const ownerVerified = report.status === "claimed"; // a claim was approved
+  // Someone can (re)claim unless they already have a live claim; rejected claims may try again
+  const hasLiveClaim = !!myClaim && myClaim.status !== CLAIM_STATUS.REJECTED;
+  const canClaim = !canManage && report.reportType === "found" && !resolved && !ownerVerified && !hasLiveClaim;
   const requireLogin = (action, kind) => {
     if (!user) {
       showToast(`Please log in to ${action}.`, "warning");
@@ -189,7 +227,7 @@ export default function ItemDetails() {
             {resolved
               ? <span className="badge badge-resolved">Returned</span>
               : report.status === "claimed"
-                ? <span className="badge badge-pending">Claimed</span>
+                ? <span className="badge badge-pending">Owner Verified</span>
                 : <span className="badge badge-approved">Active</span>}
           </div>
 
@@ -212,6 +250,14 @@ export default function ItemDetails() {
           </div>
 
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            {myClaim && <MyClaimPanel claim={myClaim} />}
+
+            {!canManage && !hasLiveClaim && report.reportType === "found" && ownerVerified && (
+              <div className="my-claim-panel" style={{ background: "#f0fdf4" }}>
+                <i className="fa-solid fa-circle-check" style={{ color: "var(--success)" }} /> The owner of this item has been verified and it is being returned.
+              </div>
+            )}
+
             {canClaim && (
               <button type="button" className="btn btn-accent btn-lg" style={{ width: "100%" }} onClick={() => requireLogin("submit an ownership claim", "claim")}>
                 <i className="fa-solid fa-handshake" /> Submit Ownership Claim
@@ -236,7 +282,7 @@ export default function ItemDetails() {
         </div>
       </div>
 
-      {modal === "claim" && <ClaimModal report={report} user={user} onClose={() => setModal(null)} />}
+      {modal === "claim" && <ClaimModal report={report} user={user} onClose={() => setModal(null)} onSubmitted={reloadMyClaim} />}
       {modal === "flag" && <FlagModal report={report} user={user} onClose={() => setModal(null)} />}
       {modal === "delete" && (
         <Modal title="Delete Report" confirmText="Delete Permanently" confirmClass="btn-danger" onConfirm={handleDelete} onClose={() => setModal(null)}>

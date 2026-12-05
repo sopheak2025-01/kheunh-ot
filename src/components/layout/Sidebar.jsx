@@ -1,8 +1,10 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useLogout } from "../../hooks/useLogout";
 import { isAdmin } from "../../services/auth";
 import { initial } from "../../lib/format";
+import { useLoader } from "../../hooks/useLoader";
+import { countClaimsAwaitingReview } from "../../services/claims";
 
 const ADMIN_COLOR = "#9333ea";
 
@@ -62,6 +64,15 @@ export default function Sidebar({ variant = "user" }) {
   const adminView = variant === "admin";
   const sections = adminView ? ADMIN_SECTIONS(profile) : USER_SECTIONS(profile);
   const name = profile?.displayName || (adminView ? "Admin Staff" : "Student");
+  const { pathname } = useLocation();
+
+  // Admins see how many claims are waiting; refreshed whenever they change page
+  const { data: waitingClaims } = useLoader(
+    () => (isAdmin(profile) ? countClaimsAwaitingReview().catch(() => 0) : 0),
+    [profile?.role, pathname],
+    0
+  );
+  const badgeFor = (to) => (waitingClaims > 0 && (to === "/admin/claims" || (!adminView && to === "/admin")) ? waitingClaims : 0);
 
   return (
     <aside className="dashboard-sidebar">
@@ -90,6 +101,7 @@ export default function Sidebar({ variant = "user" }) {
                 style={section.color ? { color: section.color } : undefined}
               >
                 <i className={icon} style={section.color ? { color: section.color } : undefined} /> {label}
+                {badgeFor(to) > 0 && <span className="sidebar-badge" title="Claims waiting for review">{badgeFor(to)}</span>}
               </NavLink>
             ))}
           </div>

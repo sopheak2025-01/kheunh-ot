@@ -27,7 +27,7 @@ function DecisionModal({ claim, onClose, onDone }) {
     try {
       // decideClaim updates the claim and the item in one batch, then notifies the claimant
       await decideClaim(claim, status, note);
-      showToast("Claim decision recorded and claimant notified.", "success");
+      showToast("Decision saved. The claimant and finder have been notified.", "success");
       onDone();
     } catch (err) {
       showToast("Could not record decision: " + describeError(err), "danger");
@@ -53,7 +53,11 @@ function DecisionModal({ claim, onClose, onDone }) {
 
 export default function AdminClaims() {
   useDocumentTitle("Claims Review");
-  const { data: claims, loading, error, reload } = useLoader(getAllClaims, [], []);
+  const { data: allClaims, loading, error, reload } = useLoader(getAllClaims, [], []);
+  // Claims still needing a decision go first
+  const WAITING = [CLAIM_STATUS.PENDING, CLAIM_STATUS.UNDER_REVIEW];
+  const claims = [...allClaims].sort((a, b) => WAITING.includes(b.status) - WAITING.includes(a.status));
+  const waitingCount = allClaims.filter(c => WAITING.includes(c.status)).length;
   const [reviewing, setReviewing] = useState(null);
 
   return (
@@ -68,6 +72,7 @@ export default function AdminClaims() {
       <div className="table-card">
         <div className="table-header">
           <h3 className="table-title">Submitted Claims</h3>
+          {waitingCount > 0 && <span className="badge badge-pending">{waitingCount} waiting for review</span>}
         </div>
         <div className="table-responsive">
           <table className="data-table">
