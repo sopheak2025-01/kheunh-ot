@@ -6,6 +6,7 @@ import { NotificationsProvider } from "./context/NotificationsContext";
 import { AuthLayout, DashboardLayout, PublicLayout } from "./components/layout/Layouts";
 import RequireAuth from "./components/routing/RequireAuth";
 import LegacyRedirect from "./components/routing/LegacyRedirect";
+import ScrollToTop from "./components/routing/ScrollToTop";
 import { LoadingState } from "./components/ui/States";
 
 import Home from "./pages/Home";
@@ -33,6 +34,7 @@ const AdminReturned = lazy(() => import("./pages/admin/AdminReturned"));
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ToastProvider>
         <AuthProvider>
           <NotificationsProvider>
