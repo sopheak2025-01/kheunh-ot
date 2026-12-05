@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Modal from "../../components/ui/Modal";
 import { ClaimStatusBadge } from "../../components/ui/Badges";
 import { TableMessageRow } from "../../components/ui/States";
@@ -56,7 +56,12 @@ export default function AdminClaims() {
   const { data: allClaims, loading, error, reload } = useLoader(getAllClaims, [], []);
   // Claims still needing a decision go first
   const WAITING = [CLAIM_STATUS.PENDING, CLAIM_STATUS.UNDER_REVIEW];
-  const claims = [...allClaims].sort((a, b) => WAITING.includes(b.status) - WAITING.includes(a.status));
+  // ?item=<reportId> (from an item page) shows only that item's claims
+  const [params] = useSearchParams();
+  const itemFilter = params.get("item");
+  const claims = allClaims
+    .filter(c => !itemFilter || c.reportId === itemFilter)
+    .sort((a, b) => WAITING.includes(b.status) - WAITING.includes(a.status));
   const waitingCount = allClaims.filter(c => WAITING.includes(c.status)).length;
   const [reviewing, setReviewing] = useState(null);
 
@@ -73,6 +78,12 @@ export default function AdminClaims() {
         <div className="table-header">
           <h3 className="table-title">Submitted Claims</h3>
           {waitingCount > 0 && <span className="badge badge-pending">{waitingCount} waiting for review</span>}
+          {itemFilter && (
+            <span style={{ display: "flex", gap: "0.5rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+              Showing claims for {claims[0]?.reportTitle ? <strong>{claims[0].reportTitle}</strong> : "one item"}
+              <Link to="/admin/claims" className="btn btn-outline btn-sm">Show all</Link>
+            </span>
+          )}
         </div>
         <div className="table-responsive">
           <table className="data-table">

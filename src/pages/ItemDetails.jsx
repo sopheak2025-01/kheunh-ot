@@ -12,7 +12,7 @@ import { safeImageURL } from "../lib/links";
 import { isAdmin } from "../services/auth";
 import { categoryImage } from "../services/categories";
 import { getReportById, setReportStatus, deleteReport } from "../services/reports";
-import { submitClaim, getMyClaimForReport, CLAIM_STATUS } from "../services/claims";
+import { submitClaim, getMyClaimForReport, getClaimsForReport, CLAIM_STATUS } from "../services/claims";
 import { flagReport, FLAG_REASONS } from "../services/contentReports";
 import { describeError, isPermissionError } from "../lib/firebaseErrors";
 
@@ -94,6 +94,59 @@ function MyClaimPanel({ claim }) {
   );
 }
 
+/** Admins: every claim on this item, with a shortcut to review them. */
+function ItemClaimsPanel({ reportId, claims, loading }) {
+  const waiting = claims.filter(c => [CLAIM_STATUS.PENDING, CLAIM_STATUS.UNDER_REVIEW].includes(c.status)).length;
+  return (
+    <section className="table-card" style={{ marginTop: "1.5rem" }}>
+      <div className="table-header">
+        <h3 className="table-title"><i className="fa-solid fa-handshake" /> Ownership Claims ({claims.length})</h3>
+        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+          {waiting > 0 && <span className="badge badge-pending">{waiting} waiting for review</span>}
+          <Link to={`/admin/claims?item=${encodeURIComponent(reportId)}`} className="btn btn-primary btn-sm">
+            <i className="fa-solid fa-gavel" /> Review Claims
+          </Link>
+        </div>
+      </div>
+      {loading ? (
+        <p style={{ padding: "1.25rem 1.5rem", margin: 0, color: "var(--text-muted)" }}>Loading claims...</p>
+      ) : claims.length === 0 ? (
+        <p style={{ padding: "1.25rem 1.5rem", margin: 0, color: "var(--text-muted)" }}>No one has claimed this item yet.</p>
+      ) : (
+        <div className="table-responsive">
+          <table className="data-table">
+            <thead><tr><th>Claimant</th><th>Submitted</th><th>Status</th><th>Admin Note</th></tr></thead>
+            <tbody>
+              {claims.map(c => (
+                <tr key={c.id}>
+                  <td><strong>{c.claimantName}</strong><br /><small style={{ color: "var(--text-muted)" }}>{c.claimantEmail}</small></td>
+                  <td>{formatDate(c.createdAt)}</td>
+                  <td><ClaimStatusBadge status={c.status} /></td>
+                  <td><small style={{ color: "var(--text-muted)" }}>{c.adminNote || "None"}</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Finder (not admin): claim details are private, so explain where things stand. */
+function FinderClaimNote({ status }) {
+  const text = {
+    claimed: "An administrator has verified the owner of this item. Campus staff will arrange the handover.",
+    resolved: "This item has been returned to its owner. Thank you for reporting it!"
+  }[status] || "When someone claims this item, a campus administrator checks their proof of ownership privately. You'll get a notification when the owner is verified.";
+  return (
+    <div className="my-claim-panel" style={{ background: status === "active" ? "var(--bg-main)" : "#f0fdf4" }}>
+      <strong style={{ display: "block", marginBottom: "0.25rem" }}><i className="fa-solid fa-handshake" /> Ownership claims</strong>
+      <span style={{ fontSize: "0.9rem", color: "var(--text-sub)" }}>{text}</span>
+    </div>
+  );
+}
+
 function FlagModal({ report, user, onClose }) {
   const showToast = useToast();
   const [reason, setReason] = useState(FLAG_REASONS[0]);
@@ -134,6 +187,12 @@ export default function ItemDetails() {
     () => (user ? getMyClaimForReport(user.uid, id).catch(() => null) : null),
     [user?.uid, id],
     null
+  );
+  const staff = isAdmin(profile);
+  const { data: itemClaims, loading: claimsLoading } = useLoader(
+    () => (staff ? getClaimsForReport(id).catch(() => []) : []),
+    [staff, id],
+    []
   );
   useDocumentTitle(report?.itemName || "Item Details");
 
@@ -252,6 +311,8 @@ export default function ItemDetails() {
           <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             {myClaim && <MyClaimPanel claim={myClaim} />}
 
+            {user && user.uid === report.userId && !staff && report.reportType === "found" && <FinderClaimNote status={report.status} />}
+
             {!canManage && !hasLiveClaim && report.reportType === "found" && ownerVerified && (
               <div className="my-claim-panel" style={{ background: "#f0fdf4" }}>
                 <i className="fa-solid fa-circle-check" style={{ color: "var(--success)" }} /> The owner of this item has been verified and it is being returned.
@@ -281,6 +342,8 @@ export default function ItemDetails() {
           </div>
         </div>
       </div>
+
+      {staff && report.reportType === "found" && <ItemClaimsPanel reportId={report.id} claims={itemClaims} loading={claimsLoading} />}
 
       {modal === "claim" && <ClaimModal report={report} user={user} onClose={() => setModal(null)} onSubmitted={reloadMyClaim} />}
       {modal === "flag" && <FlagModal report={report} user={user} onClose={() => setModal(null)} />}

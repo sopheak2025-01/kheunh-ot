@@ -76,6 +76,13 @@ export async function getMyClaimForReport(userId, reportId) {
   return claims[0] || null;
 }
 
+/** Every claim on one item, newest first. Admin only (claims hold private proof). */
+export async function getClaimsForReport(reportId) {
+  const q = query(collection(db, CLAIMS), where("reportId", "==", reportId));
+  const claims = (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+  return claims.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+}
+
 /** Number of claims waiting for staff (pending or under review). Admin only. */
 export async function countClaimsAwaitingReview() {
   const q = query(collection(db, CLAIMS), where("status", "in", [CLAIM_STATUS.PENDING, CLAIM_STATUS.UNDER_REVIEW]));
