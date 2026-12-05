@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="w-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2d1810"/>
+      <stop offset="100%" stop-color="#180b06"/>
+    </linearGradient>
+    <linearGradient id="leather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <linearGradient id="card-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#w-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#ea580c" opacity="0.08"/>
+  <!-- Credit Card 1 peeking -->
+  <rect x="155" y="45" width="90" height="60" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" transform="rotate(-8 155 45)"/>
+  <rect x="175" y="60" width="22" height="15" rx="2" fill="#fbbf24" opacity="0.9" transform="rotate(-8 155 45)"/>
+  <!-- Credit Card 2 peeking -->
+  <rect x="170" y="52" width="90" height="60" rx="6" fill="url(#card-gold)" stroke="#ca8a04" stroke-width="1.5" transform="rotate(4 170 52)"/>
+  <!-- Wallet Body -->
+  <rect x="125" y="80" width="150" height="95" rx="12" fill="url(#leather)" stroke="#c2410c" stroke-width="2"/>
+  <!-- Stitching line -->
+  <rect x="131" y="86" width="138" height="83" rx="8" fill="none" stroke="#fdba74" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <!-- Wallet Flap / Fold Shadow -->
+  <path d="M125 125 C180 135 220 135 275 125 L275 175 L125 175 Z" fill="#431407" opacity="0.4"/>
+  <!-- Metal Clasp / Logo -->
+  <circle cx="200" cy="130" r="10" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <circle cx="200" cy="130" r="5" fill="#ca8a04"/>
+  <!-- Category Pill -->
+  <rect x="130" y="200" width="140" height="24" rx="12" fill="#7c2d12"/>
+  <text x="200" y="216" fill="#fed7aa" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">WALLETS &amp; PURSES</text>
+</svg>

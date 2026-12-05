@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="id-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#091024"/>
+    </linearGradient>
+    <linearGradient id="id-card" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <linearGradient id="id-header" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#id-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#3b82f6" opacity="0.08"/>
+  <!-- Lanyard clip top -->
+  <rect x="192" y="32" width="16" height="15" rx="3" fill="#94a3b8"/>
+  <rect x="195" y="47" width="10" height="8" rx="2" fill="#64748b"/>
+  <!-- ID Card Base (Landscape Card) -->
+  <rect x="110" y="55" width="180" height="120" rx="10" fill="url(#id-card)" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- ID Card Top Banner -->
+  <path d="M110 65 C110 59, 114 55, 120 55 L280 55 C286 55, 290 59, 290 65 L290 85 L110 85 Z" fill="url(#id-header)"/>
+  <!-- Lanyard Slot Punch Hole -->
+  <rect x="185" y="60" width="30" height="6" rx="3" fill="#172554"/>
+  <text x="122" y="77" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="9" font-weight="800" letter-spacing="0.5">UNIVERSITY ID</text>
+  <!-- Student Photo Placeholder -->
+  <rect x="125" y="95" width="45" height="52" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+  <!-- Avatar Silhouette -->
+  <circle cx="147" cy="112" r="10" fill="#94a3b8"/>
+  <path d="M135 138 C135 127, 160 127, 160 138 Z" fill="#94a3b8"/>
+  <!-- Student Details Lines -->
+  <rect x="180" y="98" width="85" height="7" rx="3.5" fill="#1e293b"/>
+  <rect x="180" y="110" width="60" height="5" rx="2.5" fill="#64748b"/>
+  <rect x="180" y="119" width="75" height="5" rx="2.5" fill="#94a3b8"/>
+  <!-- Barcode -->
+  <line x1="180" y1="135" x2="180" y2="145" stroke="#0f172a" stroke-width="2"/>
+  <line x1="184" y1="135" x2="184" y2="145" stroke="#0f172a" stroke-width="3"/>
+  <line x1="189" y1="135" x2="189" y2="145" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="193" y1="135" x2="193" y2="145" stroke="#0f172a" stroke-width="2"/>
+  <line x1="197" y1="135" x2="197" y2="145" stroke="#0f172a" stroke-width="3.5"/>
+  <line x1="203" y1="135" x2="203" y2="145" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="207" y1="135" x2="207" y2="145" stroke="#0f172a" stroke-width="2"/>
+  <line x1="212" y1="135" x2="212" y2="145" stroke="#0f172a" stroke-width="3"/>
+  <line x1="218" y1="135" x2="218" y2="145" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="223" y1="135" x2="223" y2="145" stroke="#0f172a" stroke-width="2.5"/>
+  <!-- Category Pill -->
+  <rect x="130" y="200" width="140" height="24" rx="12" fill="#1e3a8a"/>
+  <text x="200" y="216" fill="#93c5fd" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">STUDENT ID CARDS</text>
+</svg>

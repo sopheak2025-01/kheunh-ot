@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="j-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2318"/>
+      <stop offset="100%" stop-color="#120e09"/>
+    </linearGradient>
+    <linearGradient id="gold-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="watch-face" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#j-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#eab308" opacity="0.08"/>
+  <!-- Watch Strap Top -->
+  <rect x="184" y="35" width="32" height="45" rx="3" fill="#475569" stroke="#334155" stroke-width="1.5"/>
+  <rect x="187" y="42" width="26" height="5" rx="2" fill="url(#gold-metal)"/>
+  <!-- Watch Strap Bottom -->
+  <rect x="184" y="145" width="32" height="45" rx="3" fill="#475569" stroke="#334155" stroke-width="1.5"/>
+  <rect x="187" y="152" width="26" height="5" rx="2" fill="url(#gold-metal)"/>
+  <rect x="187" y="165" width="26" height="5" rx="2" fill="url(#gold-metal)"/>
+  <!-- Watch Crown / Knob -->
+  <rect x="238" y="108" width="7" height="12" rx="2" fill="url(#gold-metal)"/>
+  <!-- Outer Watch Bezel -->
+  <circle cx="200" cy="114" r="38" fill="url(#gold-metal)" stroke="#78350f" stroke-width="2"/>
+  <!-- Inner Watch Dial -->
+  <circle cx="200" cy="114" r="30" fill="url(#watch-face)"/>
+  <!-- Hour Markers -->
+  <line x1="200" y1="88" x2="200" y2="92" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  <line x1="200" y1="136" x2="200" y2="140" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  <line x1="174" y1="114" x2="178" y2="114" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  <line x1="222" y1="114" x2="226" y2="114" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+  <!-- Watch Hands -->
+  <line x1="200" y1="114" x2="200" y2="98" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <line x1="200" y1="114" x2="214" y2="114" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="200" cy="114" r="3" fill="url(#gold-metal)"/>
+  <!-- Sparkle hints -->
+  <path d="M150 70 Q 155 80 165 85 Q 155 90 150 100 Q 145 90 135 85 Q 145 80 150 70 Z" fill="#fde047" opacity="0.6" transform="scale(0.5) translate(140, 40)"/>
+  <!-- Category Pill -->
+  <rect x="150" y="200" width="100" height="24" rx="12" fill="#78350f"/>
+  <text x="200" y="216" fill="#fde68a" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">JEWELRY</text>
+</svg>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="notif-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="notif-user-name">Student</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Menu</span>
+        <a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="my-reports.html" class="sidebar-link"><i class="fa-solid fa-folder-open"></i> My Reports</a>
+        <a href="claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Ownership Claims</a>
+        <a href="notifications.html" class="sidebar-link active"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="profile.html" class="sidebar-link"><i class="fa-regular fa-user"></i> Profile Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="notif-logout-btn" class="btn btn-outline btn-sm" style="width: 100%;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container" style="max-width: 800px;">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Notifications</h1>
+            <p>Important updates on your reports, ownership claims, and staff approvals.</p>
+          </div>
+          <button id="btn-mark-all-read" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-check-double"></i> Mark All as Read
+          </button>
+        </div>
+
+        <div id="notifications-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <div class="loading-state"><div class="spinner"></div><p>Listening for notification events...</p></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "./js/auth.js";
+    import { listenToUserNotifications, markNotificationAsRead, markAllNotificationsAsRead } from "./js/notifications.js";
+    import { qs, formatRelativeTime, escapeHTML, showToast, safeInternalLink } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user, profile } = await requireAuth();
+
+      qs("#notif-user-name").textContent = profile.displayName || "Student";
+      qs("#notif-avatar").textContent = (profile.displayName || "U").charAt(0).toUpperCase();
+      qs("#notif-logout-btn").onclick = () => logoutUser();
+
+      const notifList = qs("#notifications-list");
+      const markAllBtn = qs("#btn-mark-all-read");
+
+      markAllBtn.onclick = async () => {
+        await markAllNotificationsAsRead(user.uid);
+        showToast("All notifications marked as read.", "info");
+      };
+
+      listenToUserNotifications(user.uid, (notifications, unreadCount) => {
+        if (notifications.length === 0) {
+          notifList.innerHTML = `
+            <div class="empty-state">
+              <i class="fa-regular fa-bell-slash empty-state-icon"></i>
+              <h3>No Notifications</h3>
+              <p>You have no messages or claim updates at this time.</p>
+            </div>
+          `;
+          return;
+        }
+
+        notifList.innerHTML = notifications.map(n => `
+          <div class="notif-item" data-id="${escapeHTML(n.id)}" data-url="${escapeHTML(safeInternalLink(n.linkUrl))}" style="background: ${n.isRead ? '#ffffff' : '#f0f7ff'}; border: 1px solid ${n.isRead ? 'var(--border)' : '#bfdbfe'}; border-radius: var(--radius-md); padding: 1.25rem; display: flex; gap: 1rem; align-items: flex-start; cursor: pointer; transition: var(--transition);">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: ${n.isRead ? 'var(--bg-alt)' : 'var(--primary-light)'}; color: ${n.isRead ? 'var(--text-muted)' : 'var(--primary)'}; display: grid; place-items: center; font-size: 1rem; flex-shrink: 0;">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main);">${escapeHTML(n.title)}</h4>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">${formatRelativeTime(n.createdAt)}</span>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 0.4rem; line-height: 1.5;">${escapeHTML(n.message)}</p>
+              ${safeInternalLink(n.linkUrl) ? `<span style="font-size:0.8rem; font-weight:600; color:var(--secondary);">Open related page &rarr;</span>` : ""}
+            </div>
+          </div>
+        `).join("");
+
+        notifList.querySelectorAll(".notif-item").forEach(item => {
+          item.onclick = async () => {
+            const notifId = item.dataset.id;
+            const targetUrl = item.dataset.url;
+            await markNotificationAsRead(notifId);
+            if (safeInternalLink(targetUrl)) window.location.href = targetUrl;
+          };
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="k-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f0e26"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#k-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#6366f1" opacity="0.08"/>
+  <!-- Campus Lanyard Ribbon -->
+  <path d="M120 40 Q 150 75 190 85" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round"/>
+  <path d="M110 40 Q 140 75 185 85" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-dasharray="8,6"/>
+  <!-- Keyring Ring -->
+  <circle cx="195" cy="90" r="18" fill="none" stroke="url(#silver)" stroke-width="4.5"/>
+  <circle cx="195" cy="90" r="14" fill="none" stroke="#64748b" stroke-width="1"/>
+  <!-- Silver Key 1 -->
+  <g transform="rotate(25 195 90)">
+    <circle cx="195" cy="115" r="14" fill="url(#silver)"/>
+    <circle cx="195" cy="115" r="5" fill="#1e1b4b"/>
+    <rect x="191" y="125" width="8" height="50" fill="url(#silver)"/>
+    <!-- Key Teeth -->
+    <rect x="199" y="145" width="8" height="5" fill="url(#silver)"/>
+    <rect x="199" y="157" width="11" height="5" fill="url(#silver)"/>
+    <rect x="199" y="168" width="6" height="5" fill="url(#silver)"/>
+  </g>
+  <!-- Brass Key 2 -->
+  <g transform="rotate(-30 195 90)">
+    <circle cx="195" cy="115" r="13" fill="url(#brass)"/>
+    <circle cx="195" cy="115" r="4.5" fill="#1e1b4b"/>
+    <rect x="192" y="125" width="7" height="42" fill="url(#brass)"/>
+    <rect x="184" y="142" width="8" height="4" fill="url(#brass)"/>
+    <rect x="182" y="153" width="10" height="4" fill="url(#brass)"/>
+  </g>
+  <!-- Blue Gym Electronic FOB -->
+  <ellipse cx="235" cy="120" rx="14" ry="22" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5" transform="rotate(45 235 120)"/>
+  <circle cx="225" cy="110" r="3" fill="#ffffff"/>
+  <!-- Category Pill -->
+  <rect x="160" y="200" width="80" height="24" rx="12" fill="#312e81"/>
+  <text x="200" y="216" fill="#c7d2fe" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">KEYS</text>
+</svg>

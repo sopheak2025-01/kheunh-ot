@@ -1,0 +1,32 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Node & Package Managers
+node_modules/
+pnpm-lock.yaml
+
+# Vite build output
+dist/
+
+# Firebase local emulators / caches
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# IDE and Editor Directories
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Sensitive Credentials (DO NOT COMMIT SERVICE ACCOUNT KEYS)
+serviceAccountKey.json
+*-adminsdk-*.json
+.env
+.env.local
+

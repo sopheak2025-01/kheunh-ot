@@ -1,0 +1,322 @@
+﻿// Sample demonstration items shown before Firebase credentials are configured
+export const SAMPLE_DEMO_REPORTS = [
+  // 1. Electronics
+  {
+    id: "demo_1",
+    itemName: "Silver 13-inch MacBook Air",
+    category: "Electronics",
+    reportType: "lost",
+    description: "Left near window study pods on Library 2nd floor. Has a national parks sticker on top lid.",
+    location: "Main Library, 2nd Floor",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/electronics.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 3600000).toISOString(),
+    userName: "Alex Johnson",
+    contactPreference: "Campus Security Desk"
+  },
+  {
+    id: "demo_2",
+    itemName: "Sony WH-1000XM5 Noise-Canceling Headphones",
+    category: "Electronics",
+    reportType: "found",
+    description: "Black over-ear headphones found on bench near Engineering Center. Left in protective case.",
+    location: "Engineering Complex, Hall C",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/electronics.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 7200000).toISOString(),
+    userName: "David Chen",
+    contactPreference: "Handed to Department Office Reception"
+  },
+
+  // 2. Phones and tablets
+  {
+    id: "demo_3",
+    itemName: "Midnight Blue iPhone 15 Pro",
+    category: "Phones and tablets",
+    reportType: "lost",
+    description: "In clear MagSafe case with minor corner scratch. Screen lock was on. Lost between cafeteria and lecture hall.",
+    location: "Student Union Dining Area",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/phones-tablets.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 10800000).toISOString(),
+    userName: "Sophia Martinez",
+    contactPreference: "In-App Notification & Campus Email"
+  },
+  {
+    id: "demo_4",
+    itemName: "Space Gray iPad Air (5th Gen) with Apple Pencil",
+    category: "Phones and tablets",
+    reportType: "found",
+    description: "Found on desk in Chemistry Lab 304. Magnetic Apple Pencil attached to the top edge.",
+    location: "Physical Sciences Building, Lab 304",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/phones-tablets.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 14400000).toISOString(),
+    userName: "Lab Assistant Marcus",
+    contactPreference: "Holding safely myself - In-App Claims"
+  },
+
+  // 3. Wallets and purses
+  {
+    id: "demo_5",
+    itemName: "Brown Leather Bi-fold Wallet",
+    category: "Wallets and purses",
+    reportType: "lost",
+    description: "Timberland leather wallet containing debit card and metro transit pass. No cash inside.",
+    location: "Campus Recreation Center Locker Room",
+    incidentDate: "2026-11-27",
+    imageURL: "assets/images/wallets-purses.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 18000000).toISOString(),
+    userName: "Ethan Brown",
+    contactPreference: "In-App Notification & Campus Email"
+  },
+  {
+    id: "demo_6",
+    itemName: "Black Zipper Cardholder Purse",
+    category: "Wallets and purses",
+    reportType: "found",
+    description: "Small black cardholder pouch with gold zipper. Turned into front information desk.",
+    location: "Campus Welcome Center",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/wallets-purses.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 21600000).toISOString(),
+    userName: "Front Desk Staff",
+    contactPreference: "Handed to Campus Security Desk"
+  },
+
+  // 4. Bags and backpacks
+  {
+    id: "demo_7",
+    itemName: "Gray Herschel Campus Backpack",
+    category: "Bags and backpacks",
+    reportType: "lost",
+    description: "Gray backpack with brown synthetic leather straps. Contains spiral notebooks and a water bottle pocket.",
+    location: "Lecture Hall A, Row 4",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/bags-backpacks.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 25200000).toISOString(),
+    userName: "Liam Wilson",
+    contactPreference: "Campus Security Desk"
+  },
+  {
+    id: "demo_8",
+    itemName: "Natural Canvas Tote Bag with Enamel Pins",
+    category: "Bags and backpacks",
+    reportType: "found",
+    description: "Heavyweight beige cotton tote bag with 3 botanical art pins on the shoulder strap.",
+    location: "Art & Architecture Courtyard",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/bags-backpacks.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 28800000).toISOString(),
+    userName: "Emma Davis",
+    contactPreference: "Holding safely myself - In-App Claims"
+  },
+
+  // 5. Books and documents
+  {
+    id: "demo_9",
+    itemName: "Organic Chemistry 8th Edition Hardcover",
+    category: "Books and documents",
+    reportType: "lost",
+    description: "Thick textbook with highlighted chapters 4 through 9. Student name written inside front flyleaf.",
+    location: "Science Library, Silent Study Wing",
+    incidentDate: "2026-11-27",
+    imageURL: "assets/images/books-documents.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 32400000).toISOString(),
+    userName: "Noah Miller",
+    contactPreference: "In-App Notification & Campus Email"
+  },
+  {
+    id: "demo_10",
+    itemName: "Black 3-Ring Binder with Calculus Notes",
+    category: "Books and documents",
+    reportType: "found",
+    description: "Contains handwritten calculus notes and mid-term study guide sheets.",
+    location: "Mathematics Hall Room 204",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/books-documents.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 36000000).toISOString(),
+    userName: "Teaching Assistant Paul",
+    contactPreference: "Department Office Reception"
+  },
+
+  // 6. Keys
+  {
+    id: "demo_11",
+    itemName: "3 Dorm Room Keys on Blue Gym Fob",
+    category: "Keys",
+    reportType: "lost",
+    description: "Silver brass keys attached to a blue fitness center scan fob and silver carabiner.",
+    location: "Main Quad near Fountain Lawn",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/keys.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 39600000).toISOString(),
+    userName: "Lucas Taylor",
+    contactPreference: "Campus Security Desk"
+  },
+  {
+    id: "demo_12",
+    itemName: "Subaru Keyless Entry Fob with Red Lanyard",
+    category: "Keys",
+    reportType: "found",
+    description: "Car remote fob with red university woven lanyard and grocery loyalty tag.",
+    location: "North Parking Garage, Level 2",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/keys.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 43200000).toISOString(),
+    userName: "Campus Patrol",
+    contactPreference: "Handed to Campus Security Desk"
+  },
+
+  // 7. Clothing
+  {
+    id: "demo_13",
+    itemName: "Crimson University Varsity Zip Hoodie (Size M)",
+    category: "Clothing",
+    reportType: "lost",
+    description: "Red fleece zip-up hoodie with embroidered campus crest. Left on auditorium seat.",
+    location: "Humanities Auditorium B10",
+    incidentDate: "2026-11-27",
+    imageURL: "assets/images/clothing.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 46800000).toISOString(),
+    userName: "Olivia White",
+    contactPreference: "In-App Notification & Campus Email"
+  },
+  {
+    id: "demo_14",
+    itemName: "Black The North Face Windbreaker Jacket",
+    category: "Clothing",
+    reportType: "found",
+    description: "Water-resistant lightweight jacket, size L. Found on bleachers after intramural game.",
+    location: "University Sports Arena",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/clothing.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 50400000).toISOString(),
+    userName: "Coach Henderson",
+    contactPreference: "Handed to Campus Security Desk"
+  },
+
+  // 8. Jewelry
+  {
+    id: "demo_15",
+    itemName: "Seiko Automatic Stainless Steel Diver Watch",
+    category: "Jewelry",
+    reportType: "lost",
+    description: "Silver stainless steel bracelet watch with black dial and date window. Sentimental family gift.",
+    location: "Student Center Restroom Sink Area",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/jewelry.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 54000000).toISOString(),
+    userName: "James Anderson",
+    contactPreference: "Campus Security Desk"
+  },
+  {
+    id: "demo_16",
+    itemName: "Gold-Plated Chain Bracelet with Heart Pendant",
+    category: "Jewelry",
+    reportType: "found",
+    description: "Delicate gold-toned link bracelet with small heart charm. Found near the campus cafe register.",
+    location: "Library Cafe",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/jewelry.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 57600000).toISOString(),
+    userName: "Barista Chloe",
+    contactPreference: "Holding safely myself - In-App Claims"
+  },
+
+  // 9. Student ID cards
+  {
+    id: "demo_17",
+    itemName: "Official Student ID Card - Class of 2027",
+    category: "Student ID cards",
+    reportType: "lost",
+    description: "Lost university campus ID card with photo and barcode. Needed for dorm building access.",
+    location: "West Residential Quad Pathway",
+    incidentDate: "2026-11-28",
+    imageURL: "assets/images/student-id.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 61200000).toISOString(),
+    userName: "Ava Harris",
+    contactPreference: "Campus Security Desk"
+  },
+  {
+    id: "demo_18",
+    itemName: "Campus Dining & Recreation Access Card",
+    category: "Student ID cards",
+    reportType: "found",
+    description: "Blue access swipe card found on tray return station in dining hall.",
+    location: "North Campus Dining Commons",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/student-id.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 64800000).toISOString(),
+    userName: "Dining Services Staff",
+    contactPreference: "Handed to Campus Security Desk"
+  },
+
+  // 10. Other
+  {
+    id: "demo_19",
+    itemName: "Ray-Ban Aviator Sunglasses in Leather Case",
+    category: "Other",
+    reportType: "lost",
+    description: "Gold frame aviators with green lenses in a brown snap case. Left on picnic table.",
+    location: "Alumni Plaza Picnic Tables",
+    incidentDate: "2026-11-27",
+    imageURL: "assets/images/other.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 68400000).toISOString(),
+    userName: "Benjamin Clark",
+    contactPreference: "In-App Notification & Campus Email"
+  },
+  {
+    id: "demo_20",
+    itemName: "32oz Pacific Blue HydroFlask with Stickers",
+    category: "Other",
+    reportType: "found",
+    description: "Wide-mouth blue metal flask covered with national parks and robotics club stickers.",
+    location: "Science Complex, Hall B",
+    incidentDate: "2026-11-29",
+    imageURL: "assets/images/other.svg",
+    status: "active",
+    moderationStatus: "approved",
+    createdAt: new Date(Date.now() - 72000000).toISOString(),
+    userName: "Jordan Lee",
+    contactPreference: "Holding safely myself - In-App Claims"
+  }
+];

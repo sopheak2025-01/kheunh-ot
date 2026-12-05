@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ownership Claims | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="claims-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="claims-user-name">Student</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Menu</span>
+        <a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="my-reports.html" class="sidebar-link"><i class="fa-solid fa-folder-open"></i> My Reports</a>
+        <a href="claims.html" class="sidebar-link active"><i class="fa-solid fa-handshake"></i> Ownership Claims</a>
+        <a href="notifications.html" class="sidebar-link"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="profile.html" class="sidebar-link"><i class="fa-regular fa-user"></i> Profile Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="claims-logout-btn" class="btn btn-outline btn-sm" style="width: 100%;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>My Ownership Claims</h1>
+            <p>Track verification status and administrator notes for found items you have claimed.</p>
+          </div>
+          <a href="browse.html?type=found" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Browse Found Items</a>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Claims History</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Claimed</th>
+                  <th>Submitted On</th>
+                  <th>Identifying Info</th>
+                  <th>Status</th>
+                  <th>Admin / Pickup Note</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="claims-table-body">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "./js/auth.js";
+    import { getUserClaims } from "./js/claims.js";
+    import { db } from "./js/firebase-config.js";
+    import { doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user, profile } = await requireAuth();
+
+      qs("#claims-user-name").textContent = profile.displayName || "Student";
+      qs("#claims-avatar").textContent = (profile.displayName || "U").charAt(0).toUpperCase();
+      qs("#claims-logout-btn").onclick = () => logoutUser();
+
+      let claims = await getUserClaims(user.uid);
+      const tableBody = qs("#claims-table-body");
+
+      function renderClaims() {
+        if (claims.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align:center; padding: 2.5rem; color: var(--text-muted);">
+                You haven't filed any ownership claims yet.
+                <div style="margin-top:0.75rem;">
+                  <a href="browse.html?type=found" class="btn btn-outline btn-sm">Browse Found Belongings</a>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = claims.map(c => {
+          let statusBadge = '<span class="badge badge-pending">Pending Review</span>';
+          if (c.status === "approved") statusBadge = '<span class="badge badge-approved">Approved ✓</span>';
+          if (c.status === "rejected") statusBadge = '<span class="badge badge-lost">Rejected</span>';
+          if (c.status === "completed") statusBadge = '<span class="badge badge-resolved">Completed</span>';
+
+          return `
+            <tr>
+              <td>
+                <a href="item-details.html?id=${c.reportId}" style="font-weight:700;">
+                  ${escapeHTML(c.reportTitle || "Found Item")}
+                </a>
+              </td>
+              <td>${formatDate(c.createdAt)}</td>
+              <td><small style="color:var(--text-muted);">${escapeHTML(c.privateDescription)}</small></td>
+              <td>${statusBadge}</td>
+              <td><span style="font-size:0.85rem; color:${c.adminNote ? 'var(--primary)' : 'var(--text-muted)'};">${escapeHTML(c.adminNote || "Pending staff review")}</span></td>
+              <td class="actions">
+                ${c.status === "pending" ? `
+                  <button class="btn btn-outline btn-sm btn-cancel-claim" data-id="${c.id}" style="color:var(--danger); border-color:#fca5a5;">
+                    Cancel
+                  </button>
+                ` : `
+                  <a href="item-details.html?id=${c.reportId}" class="btn btn-outline btn-sm">View Item</a>
+                `}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tableBody.querySelectorAll(".btn-cancel-claim").forEach(btn => {
+          btn.onclick = () => {
+            const claimId = btn.dataset.id;
+            openModal({
+              title: "Cancel Claim",
+              content: "<p>Are you sure you want to withdraw this ownership claim?</p>",
+              confirmText: "Withdraw Claim",
+              onConfirm: async () => {
+                await deleteDoc(doc(db, "claims", claimId));
+                showToast("Ownership claim withdrawn.", "info");
+                claims = await getUserClaims(user.uid);
+                renderClaims();
+              }
+            });
+          };
+        });
+      }
+
+      renderClaims();
+    });
+  </script>
+</body>
+</html>

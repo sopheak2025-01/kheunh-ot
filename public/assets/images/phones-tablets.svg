@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pt-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#311042"/>
+      <stop offset="100%" stop-color="#180726"/>
+    </linearGradient>
+    <linearGradient id="phone-screen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#pt-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#a855f7" opacity="0.08"/>
+  <!-- Tablet Body -->
+  <rect x="115" y="45" width="125" height="135" rx="10" fill="#334155" stroke="#64748b" stroke-width="2"/>
+  <rect x="122" y="52" width="111" height="121" rx="6" fill="#1e1b4b"/>
+  <!-- Tablet screen graphics -->
+  <circle cx="177" cy="105" r="28" fill="#6366f1" opacity="0.4"/>
+  <rect x="140" y="130" width="75" height="6" rx="3" fill="#818cf8" opacity="0.6"/>
+  <rect x="150" y="142" width="55" height="5" rx="2.5" fill="#a5b4fc" opacity="0.4"/>
+  <!-- Smartphone (Overlapping) -->
+  <rect x="210" y="65" width="70" height="120" rx="12" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="215" y="70" width="60" height="110" rx="8" fill="url(#phone-screen)"/>
+  <!-- Dynamic Island / Speaker notch -->
+  <rect x="235" y="73" width="20" height="5" rx="2.5" fill="#0f172a"/>
+  <!-- Screen App icons hint -->
+  <rect x="223" y="90" width="11" height="11" rx="3" fill="#ffffff" opacity="0.8"/>
+  <rect x="240" y="90" width="11" height="11" rx="3" fill="#38bdf8" opacity="0.8"/>
+  <rect x="257" y="90" width="11" height="11" rx="3" fill="#f43f5e" opacity="0.8"/>
+  <rect x="223" y="108" width="11" height="11" rx="3" fill="#10b981" opacity="0.8"/>
+  <rect x="240" y="108" width="11" height="11" rx="3" fill="#fbbf24" opacity="0.8"/>
+  <rect x="257" y="108" width="11" height="11" rx="3" fill="#e879f9" opacity="0.8"/>
+  <!-- Category Pill -->
+  <rect x="125" y="200" width="150" height="24" rx="12" fill="#581c87"/>
+  <text x="200" y="216" fill="#e9d5ff" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">PHONES &amp; TABLETS</text>
+</svg>

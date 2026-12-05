@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFind | Campus Lost & Found Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Global Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Injected via auth.js -->
+        <a href="login.html" class="btn btn-outline">Log in</a>
+        <a href="register.html" class="btn btn-primary">Sign up</a>
+      </div>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main>
+    <section class="hero-section" style="background: linear-gradient(135deg, #1e3a8a, #172554); color: white; padding: 5rem 1.5rem; text-align: center;">
+      <div style="max-width: 860px; margin: 0 auto;">
+        <span class="badge" style="background: rgba(255,255,255,0.15); color: #fef08a; margin-bottom: 1.25rem; font-size: 0.85rem; padding: 0.4rem 1rem;">
+          <i class="fa-solid fa-university"></i> OFFICIAL UNIVERSITY COMMUNITY SERVICE
+        </span>
+        <h1 style="font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 1.25rem;">
+          Lost something on campus?<br><span style="color: #fbbf24;">Let's get it back to you.</span>
+        </h1>
+        <p style="font-size: 1.15rem; color: #cbd5e1; max-width: 640px; margin: 0 auto 2.5rem; line-height: 1.6;">
+          CampusFind connects students, faculty, and campus staff to report missing items, match found belongings, and arrange secure returns.
+        </p>
+
+        <!-- Search Form -->
+        <form id="hero-search-form" style="max-width: 620px; margin: 0 auto 2.5rem; display: flex; gap: 0.5rem; background: white; padding: 0.5rem; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);">
+          <input type="text" id="hero-search-input" class="form-control" placeholder="Search by item name, location, or keyword..." style="border: none; box-shadow: none;">
+          <button type="submit" class="btn btn-primary btn-lg" style="flex-shrink: 0;">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+          </button>
+        </form>
+
+        <!-- Quick Action Buttons -->
+        <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <a href="report-lost.html" class="btn btn-danger btn-lg"><i class="fa-solid fa-arrow-trend-down"></i> Report Lost Item</a>
+          <a href="report-found.html" class="btn btn-accent btn-lg"><i class="fa-solid fa-hand-holding-hand"></i> Report Found Item</a>
+          <a href="browse.html" class="btn btn-outline btn-lg" style="color: white; border-color: rgba(255,255,255,0.4);"><i class="fa-solid fa-list-ul"></i> Browse All</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Live Statistics Banner -->
+    <section style="background: white; border-bottom: 1px solid var(--border); padding: 2rem 1.5rem;">
+      <div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; text-align: center;" class="stats-banner">
+        <div>
+          <div style="font-size: 2.25rem; font-weight: 800; color: var(--primary);" id="stat-total-reports">0</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Reports Handled</div>
+        </div>
+        <div>
+          <div style="font-size: 2.25rem; font-weight: 800; color: var(--success);" id="stat-resolved-reports">0</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Belongings Returned</div>
+        </div>
+        <div>
+          <div style="font-size: 2.25rem; font-weight: 800; color: var(--accent);" id="stat-active-reports">0</div>
+          <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Currently Active Posts</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-wrapper">
+      <!-- Recently Reported Lost Items -->
+      <section style="margin-bottom: 3.5rem;">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>Recently Reported Lost Items</h2>
+            <p>Help your fellow campus members find their missing belongings.</p>
+          </div>
+          <a href="browse.html?type=lost" class="btn btn-outline">View All Lost &rarr;</a>
+        </div>
+        <div id="recent-lost-grid" class="item-grid">
+          <article class="item-card">
+            <div class="item-card-media">
+              <img src="assets/images/electronics.svg" alt="Silver 13-inch MacBook Air">
+              <div class="item-card-type-badge"><span class="badge badge-lost"><i class="fa-solid fa-arrow-trend-down"></i> Lost</span></div>
+            </div>
+            <div class="item-card-body">
+              <span class="item-card-category">Electronics</span>
+              <h3 class="item-card-title">Silver 13-inch MacBook Air</h3>
+              <p class="item-card-desc">Left near window study pods on Library 2nd floor. Has a national parks sticker on top lid.</p>
+              <div class="item-card-meta">
+                <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Main Library, 2nd Floor</span></div>
+                <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 28, 2026</span></div>
+              </div>
+              <a href="item-details.html?id=demo_1" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+            </div>
+          </article>
+          <article class="item-card">
+            <div class="item-card-media">
+              <img src="assets/images/phones-tablets.svg" alt="Midnight Blue iPhone 15 Pro">
+              <div class="item-card-type-badge"><span class="badge badge-lost"><i class="fa-solid fa-arrow-trend-down"></i> Lost</span></div>
+            </div>
+            <div class="item-card-body">
+              <span class="item-card-category">Phones and tablets</span>
+              <h3 class="item-card-title">Midnight Blue iPhone 15 Pro</h3>
+              <p class="item-card-desc">In clear MagSafe case with minor corner scratch. Screen lock was on. Lost near dining area.</p>
+              <div class="item-card-meta">
+                <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Student Union Dining Area</span></div>
+                <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 28, 2026</span></div>
+              </div>
+              <a href="item-details.html?id=demo_3" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Recently Reported Found Items -->
+      <section style="margin-bottom: 3.5rem;">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h2>Recently Reported Found Items</h2>
+            <p>Did you lose any of these? Check if someone has turned it in.</p>
+          </div>
+          <a href="browse.html?type=found" class="btn btn-outline">View All Found &rarr;</a>
+        </div>
+        <div id="recent-found-grid" class="item-grid">
+          <article class="item-card">
+            <div class="item-card-media">
+              <img src="assets/images/other.svg" alt="32oz Pacific Blue HydroFlask">
+              <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+            </div>
+            <div class="item-card-body">
+              <span class="item-card-category">Other</span>
+              <h3 class="item-card-title">32oz Pacific Blue HydroFlask with Stickers</h3>
+              <p class="item-card-desc">Wide-mouth blue metal flask covered with national parks and robotics club stickers.</p>
+              <div class="item-card-meta">
+                <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Science Complex, Hall B</span></div>
+                <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+              </div>
+              <a href="item-details.html?id=demo_20" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+            </div>
+          </article>
+          <article class="item-card">
+            <div class="item-card-media">
+              <img src="assets/images/keys.svg" alt="Dorm Room Keys on Campus Lanyard">
+              <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+            </div>
+            <div class="item-card-body">
+              <span class="item-card-category">Keys</span>
+              <h3 class="item-card-title">Subaru Keyless Entry Fob with Red Lanyard</h3>
+              <p class="item-card-desc">Car remote fob with red university woven lanyard and grocery loyalty tag.</p>
+              <div class="item-card-meta">
+                <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>North Parking Garage, Level 2</span></div>
+                <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+              </div>
+              <a href="item-details.html?id=demo_12" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- How CampusFind Works -->
+      <section style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 3rem 2rem; margin-bottom: 3.5rem;">
+        <div style="text-align: center; max-width: 600px; margin: 0 auto 2.5rem;">
+          <h2 style="font-size: 1.85rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">How CampusFind Works</h2>
+          <p style="color: var(--text-muted);">A simple, three-step transparent process to safeguard campus property.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem;">
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: grid; place-items: center; font-size: 1.75rem; margin: 0 auto 1.25rem;">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">1. Post a Report</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+              Describe what was lost or found with campus location details, date, category, and an optional photo.
+            </p>
+          </div>
+
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--accent-light); color: var(--accent); display: grid; place-items: center; font-size: 1.75rem; margin: 0 auto 1.25rem;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">2. Verify Ownership</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+              Claimants submit confidential identifying details (like lock codes, engravings, or wallpaper) verified by staff.
+            </p>
+          </div>
+
+          <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--success-light); color: var(--success); display: grid; place-items: center; font-size: 1.75rem; margin: 0 auto 1.25rem;">
+              <i class="fa-solid fa-handshake"></i>
+            </div>
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">3. Safe Return</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+              Arrange a safe pickup at the Campus Security or designated student service desk and mark the item as returned.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section style="max-width: 800px; margin: 0 auto 3rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); text-align: center; margin-bottom: 1.75rem;">Frequently Asked Questions</h2>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem;">Are my personal phone number and student ID displayed publicly?</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">No. CampusFind uses privacy-first safe contact channels. Sensitive identifying info is only shared with authorized campus administrators during claims verification.</p>
+          </div>
+          <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem;">
+            <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem;">How do I prove a found item belongs to me?</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Click "Submit Ownership Claim" on any found item card and provide identifying details that aren't visible in the photo (e.g. serial number, unique marks, or inner contents).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="brand-logo">
+          <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+          <span>Campus<span>Find</span></span>
+        </a>
+        <p>A cloud-powered, university-wide platform to safeguard campus property and support the student community.</p>
+      </div>
+
+      <div class="footer-column">
+        <h4>Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="browse.html">Browse All Items</a></li>
+          <li><a href="report-lost.html">Report Lost</a></li>
+          <li><a href="report-found.html">Report Found</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>User Area</h4>
+        <ul class="footer-links">
+          <li><a href="dashboard.html">My Dashboard</a></li>
+          <li><a href="my-reports.html">My Reports</a></li>
+          <li><a href="claims.html">Ownership Claims</a></li>
+          <li><a href="profile.html">Account Profile</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Campus Support</h4>
+        <ul class="footer-links">
+          <li><a href="about.html">About CampusFind</a></li>
+          <li><a href="contact.html">Campus Security Desk</a></li>
+          <li><a href="admin.html">Admin Portal</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; <span id="current-year"></span> CampusFind University System. All rights reserved.</span>
+      <span>Built with Firebase &amp; Vanilla JavaScript</span>
+    </div>
+  </footer>
+
+  <script>document.getElementById("current-year").textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

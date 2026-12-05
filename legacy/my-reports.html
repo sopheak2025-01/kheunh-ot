@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reports | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="my-user-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="my-user-name">Student</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Menu</span>
+        <a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="my-reports.html" class="sidebar-link active"><i class="fa-solid fa-folder-open"></i> My Reports</a>
+        <a href="claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Ownership Claims</a>
+        <a href="notifications.html" class="sidebar-link"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="profile.html" class="sidebar-link"><i class="fa-regular fa-user"></i> Profile Settings</a>
+
+        <span class="sidebar-section-title">New Report</span>
+        <a href="report-lost.html" class="sidebar-link"><i class="fa-solid fa-arrow-trend-down"></i> Report Lost</a>
+        <a href="report-found.html" class="sidebar-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="my-logout-btn" class="btn btn-outline btn-sm" style="width: 100%;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Manage My Reports</h1>
+            <p>Review and update all lost and found reports submitted by your account.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <a href="report-lost.html" class="btn btn-danger btn-sm"><i class="fa-solid fa-plus"></i> Lost</a>
+            <a href="report-found.html" class="btn btn-accent btn-sm"><i class="fa-solid fa-plus"></i> Found</a>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">My Reports History</h3>
+            <div>
+              <select id="my-reports-filter" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                <option value="all">All Reports</option>
+                <option value="lost">Lost Only</option>
+                <option value="found">Found Only</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Name</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-reports-table-body">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "./js/auth.js";
+    import { getUserReports, updateReport, deleteReport } from "./js/reports.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user, profile } = await requireAuth();
+
+      qs("#my-user-name").textContent = profile.displayName || "Student";
+      qs("#my-user-avatar").textContent = (profile.displayName || "U").charAt(0).toUpperCase();
+      qs("#my-logout-btn").onclick = () => logoutUser();
+
+      let allUserReports = await getUserReports(user.uid);
+      const tableBody = qs("#my-reports-table-body");
+      const filterSelect = qs("#my-reports-filter");
+
+      function renderTable() {
+        const filter = filterSelect.value;
+        const filtered = allUserReports.filter(r => {
+          if (filter === "lost") return r.reportType === "lost";
+          if (filter === "found") return r.reportType === "found";
+          if (filter === "resolved") return r.status === "resolved";
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align:center; padding: 2.5rem; color: var(--text-muted);">
+                No reports found matching this filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = filtered.map(r => {
+          const typeBadge = r.reportType === "lost" 
+            ? '<span class="badge badge-lost">Lost</span>' 
+            : '<span class="badge badge-found">Found</span>';
+          const statusBadge = r.status === "resolved" 
+            ? '<span class="badge badge-resolved">Resolved</span>' 
+            : '<span class="badge badge-pending">Active</span>';
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(r.itemName)}</strong></td>
+              <td>${typeBadge}</td>
+              <td>${escapeHTML(r.category)}</td>
+              <td>${escapeHTML(r.location)}</td>
+              <td>${formatDate(r.incidentDate || r.createdAt)}</td>
+              <td>${statusBadge}</td>
+              <td class="actions">
+                <div class="action-btn-group">
+                  <a href="item-details.html?id=${r.id}" class="btn btn-outline btn-sm">View</a>
+                  <button class="btn btn-outline btn-sm btn-toggle-status" data-id="${r.id}" data-status="${r.status}">
+                    ${r.status === "resolved" ? "Reopen" : "Resolve"}
+                  </button>
+                  <button class="btn btn-danger btn-sm btn-delete-item" data-id="${r.id}" data-img="${r.imagePath || ""}">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        // Attach action handlers
+        tableBody.querySelectorAll(".btn-toggle-status").forEach(btn => {
+          btn.onclick = async () => {
+            const reportId = btn.dataset.id;
+            const currentStatus = btn.dataset.status;
+            const newStatus = currentStatus === "resolved" ? "active" : "resolved";
+            await updateReport(reportId, { status: newStatus });
+            showToast(`Report status updated to ${newStatus}.`, "success");
+            allUserReports = await getUserReports(user.uid);
+            renderTable();
+          };
+        });
+
+        tableBody.querySelectorAll(".btn-delete-item").forEach(btn => {
+          btn.onclick = () => {
+            const reportId = btn.dataset.id;
+            const imagePath = btn.dataset.img;
+            openModal({
+              title: "Delete Report",
+              content: "<p>Are you sure you want to delete this report from Firestore?</p>",
+              confirmText: "Delete",
+              onConfirm: async () => {
+                await deleteReport(reportId, imagePath);
+                showToast("Report deleted successfully.", "info");
+                allUserReports = await getUserReports(user.uid);
+                renderTable();
+              }
+            });
+          };
+        });
+      }
+
+      filterSelect.onchange = renderTable;
+      renderTable();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About CampusFind | University Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+        <a href="about.html" class="nav-link active">About</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <main class="page-wrapper" style="max-width: 860px;">
+    <div class="page-header" style="text-align: center; display: block; margin-bottom: 3rem;">
+      <span class="badge badge-approved" style="margin-bottom: 0.75rem;">CAMPUS INITIATIVE</span>
+      <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">About CampusFind</h1>
+      <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+        Dedicated to safeguarding belongings and fostering honesty across our campus community.
+      </p>
+    </div>
+
+    <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-sm); line-height: 1.8;">
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Our Mission</h2>
+      <p style="color: var(--text-sub); margin-bottom: 1.5rem;">
+        Every semester, hundreds of laptops, tablets, wallets, keys, and water bottles are misplaced in lecture halls, dining areas, and libraries. <strong>CampusFind</strong> was built as a modern, cloud-based platform that replaces chaotic bulletin boards with an organized, privacy-respecting, and verifiable lost-and-found system.
+      </p>
+
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Privacy-First Verification</h2>
+      <p style="color: var(--text-sub); margin-bottom: 1.5rem;">
+        We believe in protecting student identity. Public reports omit sensitive identifying details (like student ID numbers, laptop serial codes, or phone lock screen passwords). To claim a found item, users submit confidential ownership proofs that are verified by authorized campus staff before an item is released.
+      </p>
+
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem;">Safe Return Locations</h2>
+      <p style="color: var(--text-sub); margin-bottom: 2rem;">
+        Never meet an unknown party in an unmonitored location. All physical exchanges should take place at official university contact points:
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem;"><i class="fa-solid fa-shield-halved" style="color:var(--primary);"></i> Campus Safety Desk</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Main Administration Hall, Room 104<br>Open 24/7 for valuable property.</p>
+        </div>
+        <div style="background: var(--bg-main); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border);">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem;"><i class="fa-solid fa-book-open" style="color:var(--secondary);"></i> University Library Circulation</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Library 1st Floor Welcome Desk<br>Mon – Fri: 8:00 AM – 10:00 PM</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <a href="browse.html" class="btn btn-primary btn-lg">Explore Campus Lost &amp; Found Board &rarr;</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="text-align: center; padding: 1.5rem;">
+      <span>&copy; <span id="current-year"></span> CampusFind University System.</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initAuthListener } from "./js/auth.js";
+    import { qs } from "./js/utils.js";
+    initAuthListener();
+    qs("#current-year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

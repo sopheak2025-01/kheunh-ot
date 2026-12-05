@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Claims | Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7e22ce, #9333ea);"><i class="fa-solid fa-shield-halved"></i></div>
+        <span>Campus<span>Admin</span></span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user"></i> Student View</a>
+      </nav>
+      <div class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Admin Management</span>
+        <a href="admin.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Platform Overview</a>
+        <a href="admin-reports.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> Manage Reports</a>
+        <a href="admin-claims.html" class="sidebar-link active"><i class="fa-solid fa-handshake"></i> Review Claims</a>
+        <a href="admin-users.html" class="sidebar-link"><i class="fa-solid fa-users-gear"></i> User Accounts</a>
+        <a href="admin-categories.html" class="sidebar-link"><i class="fa-solid fa-tags"></i> Item Categories</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="adm-claims-logout" class="btn btn-outline btn-sm" style="width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Ownership Claims Review</h1>
+            <p>Verify confidential ownership proof submitted by claimants.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Submitted Claims</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Claimant</th>
+                  <th>Item Claimed</th>
+                  <th>Confidential Identifying Proof</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Admin Note</th>
+                  <th style="text-align: right;">Review Action</th>
+                </tr>
+              </thead>
+              <tbody id="adm-claims-tbody">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAdmin, logoutUser } from "./js/auth.js";
+    import { getAllClaims, updateClaimStatus } from "./js/claims.js";
+    import { updateReport } from "./js/reports.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user } = await requireAdmin();
+      qs("#adm-claims-logout").onclick = () => logoutUser();
+
+      const tbody = qs("#adm-claims-tbody");
+
+      async function loadTable() {
+        const claims = await getAllClaims();
+        if (claims.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2.5rem;color:var(--text-muted);">No claims have been submitted yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = claims.map(c => `
+          <tr>
+            <td>
+              <strong>${escapeHTML(c.claimantName)}</strong><br>
+              <small style="color:var(--text-muted);">${escapeHTML(c.claimantEmail)}</small>
+            </td>
+            <td><a href="item-details.html?id=${c.reportId}" style="font-weight:700;">${escapeHTML(c.reportTitle)}</a></td>
+            <td>
+              <div style="max-width:280px;font-size:0.85rem;color:var(--text-main);background:var(--bg-main);padding:0.5rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+                ${escapeHTML(c.privateDescription)}
+              </div>
+            </td>
+            <td>${formatDate(c.createdAt)}</td>
+            <td><span class="badge ${c.status === 'approved' ? 'badge-approved' : (c.status === 'rejected' ? 'badge-lost' : 'badge-pending')}">${escapeHTML(c.status)}</span></td>
+            <td><small style="color:var(--text-muted);">${escapeHTML(c.adminNote || "None")}</small></td>
+            <td class="actions">
+              <button class="btn btn-outline btn-sm btn-review-claim" data-id="${c.id}" data-report="${c.reportId}" data-title="${escapeHTML(c.reportTitle)}" data-claimant="${c.claimantId}">
+                Decide
+              </button>
+            </td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll(".btn-review-claim").forEach(btn => {
+          btn.onclick = () => {
+            const claimId = btn.dataset.id;
+            const reportId = btn.dataset.report;
+            const claimantId = btn.dataset.claimant;
+            const reportTitle = btn.dataset.title;
+
+            openModal({
+              title: `Review Claim: ${reportTitle}`,
+              content: `
+                <div class="form-group">
+                  <label for="adm-decision-status">Decision</label>
+                  <select id="adm-decision-status" class="form-control">
+                    <option value="approved">Approve Claim &amp; Authorize Pickup</option>
+                    <option value="rejected">Reject Claim (Insufficient Proof)</option>
+                    <option value="under_review">Mark Under Review (Request more info)</option>
+                    <option value="completed">Completed / Belonging Returned</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adm-decision-note">Instructions / Note for Claimant</label>
+                  <textarea id="adm-decision-note" class="form-control" rows="3" placeholder="e.g. Proof verified. Please visit Campus Security Desk Room 104 with Student ID to pick up."></textarea>
+                </div>
+              `,
+              confirmText: "Submit Decision",
+              onConfirm: async () => {
+                const status = qs("#adm-decision-status").value;
+                const note = qs("#adm-decision-note").value;
+                await updateClaimStatus(claimId, status, note, claimantId, reportTitle);
+                if (status === "completed" || status === "approved") {
+                  await updateReport(reportId, { status: "resolved" });
+                }
+                showToast("Claim decision recorded and claimant notified.", "success");
+                await loadTable();
+              }
+            });
+          };
+        });
+      }
+
+      await loadTable();
+    });
+  </script>
+</body>
+</html>

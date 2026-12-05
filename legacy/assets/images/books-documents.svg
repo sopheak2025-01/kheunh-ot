@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bd-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162e3b"/>
+      <stop offset="100%" stop-color="#0a171e"/>
+    </linearGradient>
+    <linearGradient id="book-cover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#bd-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#38bdf8" opacity="0.08"/>
+  <!-- Closed Book Underneath -->
+  <rect x="135" y="145" width="130" height="25" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+  <rect x="142" y="148" width="120" height="19" rx="2" fill="#f8fafc"/>
+  <!-- Open Book Spreads -->
+  <!-- Left Page -->
+  <path d="M200 135 C170 130, 130 130, 120 135 L120 75 C130 70, 170 70, 200 75 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Right Page -->
+  <path d="M200 135 C230 130, 270 130, 280 135 L280 75 C270 70, 230 70, 200 75 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Text lines Left -->
+  <line x1="135" y1="88" x2="185" y2="88" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="135" y1="98" x2="185" y2="98" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <line x1="135" y1="108" x2="180" y2="108" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <line x1="135" y1="118" x2="170" y2="118" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <!-- Text lines Right -->
+  <line x1="215" y1="88" x2="265" y2="88" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="215" y1="98" x2="265" y2="98" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <line x1="215" y1="108" x2="260" y2="108" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <line x1="215" y1="118" x2="245" y2="118" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+  <!-- Bookmark Ribbon -->
+  <path d="M200 75 L200 150 L195 145 L190 150 L190 75 Z" fill="#dc2626"/>
+  <!-- Category Pill -->
+  <rect x="125" y="200" width="150" height="24" rx="12" fill="#075985"/>
+  <text x="200" y="216" fill="#bae6fd" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">BOOKS &amp; DOCUMENTS</text>
+</svg>

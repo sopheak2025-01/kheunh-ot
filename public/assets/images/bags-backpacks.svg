@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bb-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f291e"/>
+      <stop offset="100%" stop-color="#05140d"/>
+    </linearGradient>
+    <linearGradient id="bag-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#bb-bg)"/>
+  <circle cx="200" cy="115" r="90" fill="#10b981" opacity="0.08"/>
+  <!-- Top Handle -->
+  <path d="M175 55 C175 40, 225 40, 225 55" fill="none" stroke="#064e3b" stroke-width="6" stroke-linecap="round"/>
+  <!-- Backpack Main Compartment -->
+  <path d="M140 85 C140 55, 260 55, 260 85 L265 175 C265 180, 255 185, 200 185 C145 185, 135 180, 135 175 Z" fill="url(#bag-body)" stroke="#10b981" stroke-width="2"/>
+  <!-- Front Zipper Pocket -->
+  <rect x="150" y="115" width="100" height="60" rx="10" fill="#047857" stroke="#064e3b" stroke-width="2"/>
+  <!-- Zipper Pulls -->
+  <line x1="160" y1="125" x2="240" y2="125" stroke="#f1f5f9" stroke-width="2" stroke-dasharray="3,2"/>
+  <circle cx="200" cy="125" r="4" fill="#fbbf24"/>
+  <!-- Leather Badge / Brand diamond -->
+  <polygon points="200,85 208,95 200,105 192,95" fill="#d97706"/>
+  <circle cx="198" cy="95" r="1.5" fill="#78350f"/>
+  <circle cx="202" cy="95" r="1.5" fill="#78350f"/>
+  <!-- Category Pill -->
+  <rect x="130" y="200" width="140" height="24" rx="12" fill="#064e3b"/>
+  <text x="200" y="216" fill="#a7f3d0" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">BAGS &amp; BACKPACKS</text>
+</svg>

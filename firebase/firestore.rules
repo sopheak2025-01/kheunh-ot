@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+
+    // Suspended accounts cannot create new content
+    function isActive() {
+      return isAuthenticated() && getUserData().get('accountStatus', 'active') == 'active';
+    }
+
+    function isModerator() {
+      return isAuthenticated() && (getUserData().role == 'moderator' || isAdmin());
+    }
+
+    // Image URLs must be empty or come from Cloudinary (or older Firebase Storage photos).
+    // Blocks attribute-injection XSS.
+    function validImageUrl(url) {
+      return url == ''
+          || url.matches('https://res\\.cloudinary\\.com/[A-Za-z0-9_-]+/image/upload/[A-Za-z0-9_./-]+')
+          || url.matches('https://firebasestorage\\.googleapis\\.com/.*');
+    }
+
+    // Same-site page links only, e.g. "claims.html" or "item-details.html?id=abc"
+    function validInternalLink(url) {
+      return url == '' || url.matches('[a-z-]+\\.html(\\?[A-Za-z0-9=&_-]*)?');
+    }
+
+    // ------------------------------------------------------------------ users
+    match /users/{userId} {
+      // Only the owner and admins can read a profile (emails and roles are private)
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Self-registration always starts as an active student
+      allow create: if isOwner(userId)
+                    && request.resource.data.role == 'student'
+                    && request.resource.data.accountStatus == 'active';
+
+      // Owners may only change display name and photo
+      allow update: if isOwner(userId)
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['displayName', 'photoURL', 'updatedAt'])
+                    && validImageUrl(request.resource.data.get('photoURL', ''));
+
+      allow delete: if isOwner(userId);
+
+      // Admins manage roles and status
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------- reports
+    match /reports/{reportId} {
+      allow read: if resource.data.moderationStatus == 'approved'
+                  || (isAuthenticated() && (resource.data.userId == request.auth.uid || isModerator()));
+
+      allow create: if isActive()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.moderationStatus in ['approved', 'pending']
+                    && request.resource.data.status == 'active'
+                    && validImageUrl(request.resource.data.get('imageURL', ''));
+
+      // Authors can edit their report, but cannot touch ownership or moderation fields
+      allow update: if isAuthenticated()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == resource.data.userId
+                    && request.resource.data.moderationStatus == resource.data.moderationStatus
+                    && validImageUrl(request.resource.data.get('imageURL', ''));
+
+      allow update: if isModerator();
+
+      allow delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // ----------------------------------------------------------------- claims
+    match /claims/{claimId} {
+      // Claimant and admins only. The finder is notified, but never sees the private proof.
+      allow read: if isAuthenticated() && (
+        resource.data.claimantId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // New claims start pending, and ownerId must really be the report's finder
+      allow create: if isActive()
+                    && request.resource.data.claimantId == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.adminNote == ''
+                    && request.resource.data.ownerId ==
+                         get(/databases/$(database)/documents/reports/$(request.resource.data.reportId)).data.userId;
+
+      allow delete: if isAuthenticated()
+                    && resource.data.claimantId == request.auth.uid
+                    && resource.data.status == 'pending';
+
+      // Admins purge claims (private details) when a returned item is archived away
+      allow delete: if isAdmin();
+
+      allow update: if isAdmin();
+    }
+
+    // ---------------------------------------------------------- notifications
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.recipientId == request.auth.uid;
+
+      // Recipients can only mark as read
+      allow update: if isAuthenticated()
+                    && resource.data.recipientId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+
+      allow create: if isAuthenticated()
+                    && request.resource.data.keys().hasOnly(['recipientId', 'title', 'message', 'linkUrl', 'isRead', 'createdAt'])
+                    && request.resource.data.isRead == false
+                    && request.resource.data.title.size() <= 120
+                    && request.resource.data.message.size() <= 1000
+                    && validInternalLink(request.resource.data.get('linkUrl', ''));
+
+      allow delete: if isAuthenticated() && resource.data.recipientId == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------- categories
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------- content moderation flags
+    match /contentReports/{reportId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.reporterId == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['targetReportId', 'reporterId', 'reason', 'status', 'createdAt'])
+                    && request.resource.data.reason.size() <= 200;
+      allow read, update, delete: if isModerator();
+    }
+
+    // -------------------------------------------------------------- audit logs
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isModerator(); // moderators' actions are logged too
+      allow update, delete: if false;
+    }
+  }
+}

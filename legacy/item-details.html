@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link active"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <main class="page-wrapper" style="max-width: 980px;">
+    <div style="margin-bottom: 1.5rem;">
+      <a href="browse.html" class="btn btn-outline btn-sm">&larr; Back to Browse</a>
+    </div>
+
+    <div id="details-loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Fetching report details from Firestore...</p>
+    </div>
+
+    <div id="details-container" style="display: none;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-sm);" class="details-card-wrap">
+        
+        <!-- Left: Image Section -->
+        <div>
+          <div id="item-image-box" style="height: 380px; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-alt); display: grid; place-items: center; border: 1px solid var(--border);">
+            <!-- Image injected via JS -->
+          </div>
+        </div>
+
+        <!-- Right: Info Section -->
+        <div style="display: flex; flex-direction: column;">
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem;">
+            <span id="detail-type-badge"></span>
+            <span id="detail-category-badge" class="badge badge-approved"></span>
+            <span id="detail-status-badge"></span>
+          </div>
+
+          <h1 id="detail-title" style="font-size: 1.85rem; font-weight: 800; color: var(--primary); margin-bottom: 0.75rem; line-height: 1.25;"></h1>
+
+          <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+            <span><i class="fa-regular fa-clock"></i> Reported on <strong id="detail-created"></strong></span>
+          </div>
+
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem;">Description</h3>
+            <p id="detail-description" style="color: var(--text-main); line-height: 1.7; font-size: 1rem;"></p>
+          </div>
+
+          <!-- Metadata Box -->
+          <div style="background: var(--bg-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <small style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Location</small>
+              <strong id="detail-location" style="font-size: 0.95rem; color: var(--text-main);"></strong>
+            </div>
+            <div>
+              <small style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Date of Incident</small>
+              <strong id="detail-date" style="font-size: 0.95rem; color: var(--text-main);"></strong>
+            </div>
+            <div>
+              <small style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Reported By</small>
+              <strong id="detail-reporter" style="font-size: 0.95rem; color: var(--text-main);"></strong>
+            </div>
+            <div>
+              <small style="color: var(--text-muted); display: block; font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Contact Channel</small>
+              <strong id="detail-contact" style="font-size: 0.95rem; color: var(--text-main);"></strong>
+            </div>
+          </div>
+
+          <!-- Action Buttons Area -->
+          <div id="detail-actions" style="margin-top: auto; display: flex; flex-direction: column; gap: 0.75rem;">
+            <!-- Claim button (if found item) -->
+            <button id="btn-claim-item" class="btn btn-accent btn-lg" style="display: none; width: 100%;">
+              <i class="fa-solid fa-handshake"></i> Submit Ownership Claim
+            </button>
+
+            <!-- Author Actions -->
+            <div id="author-actions" style="display: none; gap: 0.75rem; flex-wrap: wrap;">
+              <button id="btn-toggle-resolve" class="btn btn-primary" style="flex: 1;">
+                <i class="fa-solid fa-circle-check"></i> Mark as Resolved
+              </button>
+              <button id="btn-delete-report" class="btn btn-danger" style="flex: 1;">
+                <i class="fa-solid fa-trash"></i> Delete Report
+              </button>
+            </div>
+
+            <!-- Inappropriate Content Flag -->
+            <button id="btn-flag-content" class="btn btn-outline btn-sm" style="align-self: center; border: none; color: var(--text-muted); font-size: 0.8rem;">
+              <i class="fa-regular fa-flag"></i> Report Inappropriate Content
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="text-align: center; padding: 1.5rem;">
+      <span>&copy; <span id="current-year"></span> CampusFind. Confidential ownership verification system.</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initAuthListener, fetchUserProfile } from "./js/auth.js";
+    import { getReportById, updateReport, deleteReport } from "./js/reports.js";
+    import { submitClaim } from "./js/claims.js";
+    import { db } from "./js/firebase-config.js";
+    import { addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal, safeImageURL } from "./js/utils.js";
+    import { categoryImage } from "./js/categories.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      qs("#current-year").textContent = new Date().getFullYear();
+
+      let currentUser = null;
+      initAuthListener((user) => {
+        currentUser = user;
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const reportId = params.get("id");
+
+      if (!reportId) {
+        window.location.href = "browse.html";
+        return;
+      }
+
+      const report = await getReportById(reportId);
+      qs("#details-loading").style.display = "none";
+
+      if (!report) {
+        qs(".page-wrapper").innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-triangle-exclamation empty-state-icon"></i>
+            <h3>Report Not Found</h3>
+            <p>This report may have been resolved, removed, or deleted by the administrator.</p>
+            <a href="browse.html" class="btn btn-primary">Back to Browse</a>
+          </div>
+        `;
+        return;
+      }
+
+      qs("#details-container").style.display = "block";
+
+      // Render Image
+      const imgBox = qs("#item-image-box");
+      const safeSrc = safeImageURL(report.imageURL) || categoryImage(report.category);
+      if (safeSrc) {
+        imgBox.innerHTML = `<img src="${safeSrc}" alt="${escapeHTML(report.itemName)}" style="width:100%;height:100%;object-fit:cover;">`;
+      } else {
+        imgBox.innerHTML = `<i class="fa-regular fa-image" style="font-size:4rem;color:#cbd5e1;"></i>`;
+      }
+
+      // Populate text
+      qs("#detail-title").textContent = report.itemName;
+      qs("#detail-description").textContent = report.description;
+      qs("#detail-location").textContent = report.location;
+      qs("#detail-date").textContent = formatDate(report.incidentDate || report.createdAt);
+      qs("#detail-created").textContent = formatDate(report.createdAt);
+      qs("#detail-reporter").textContent = report.userName || "Campus Member";
+      qs("#detail-contact").textContent = report.contactPreference || "In-App Channel";
+      qs("#detail-category-badge").textContent = report.category;
+
+      // Badges
+      const typeBadge = qs("#detail-type-badge");
+      if (report.reportType === "lost") {
+        typeBadge.className = "badge badge-lost";
+        typeBadge.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i> Lost Item';
+      } else {
+        typeBadge.className = "badge badge-found";
+        typeBadge.innerHTML = '<i class="fa-solid fa-hand-holding-hand"></i> Found Item';
+      }
+
+      const statusBadge = qs("#detail-status-badge");
+      if (report.status === "resolved") {
+        statusBadge.className = "badge badge-resolved";
+        statusBadge.textContent = "Resolved";
+      } else {
+        statusBadge.className = "badge badge-approved";
+        statusBadge.textContent = "Active";
+      }
+
+      // Check user permissions
+      setTimeout(() => {
+        const isAuthor = currentUser && (currentUser.uid === report.userId);
+        const isAdmin = currentUser && currentUser.role === "admin";
+
+        if (isAuthor || isAdmin) {
+          qs("#author-actions").style.display = "flex";
+          const resolveBtn = qs("#btn-toggle-resolve");
+          if (report.status === "resolved") {
+            resolveBtn.textContent = "Reopen Report";
+            resolveBtn.onclick = async () => {
+              await updateReport(report.id, { status: "active" });
+              showToast("Report reopened!", "success");
+              window.location.reload();
+            };
+          } else {
+            resolveBtn.onclick = async () => {
+              await updateReport(report.id, { status: "resolved" });
+              showToast("Marked as resolved!", "success");
+              window.location.reload();
+            };
+          }
+
+          qs("#btn-delete-report").onclick = () => {
+            openModal({
+              title: "Delete Report",
+              content: "<p>Are you sure you want to permanently delete this report? This cannot be undone.</p>",
+              confirmText: "Delete Permanently",
+              onConfirm: async () => {
+                await deleteReport(report.id, report.imagePath);
+                showToast("Report deleted.", "info");
+                window.location.href = "my-reports.html";
+              }
+            });
+          };
+        } else if (report.reportType === "found" && report.status !== "resolved") {
+          // If it's a found item and viewer is not the author, show claim button
+          const claimBtn = qs("#btn-claim-item");
+          claimBtn.style.display = "block";
+          claimBtn.onclick = () => {
+            if (!currentUser) {
+              showToast("Please log in to submit an ownership claim.", "warning");
+              window.location.href = "login.html";
+              return;
+            }
+
+            openModal({
+              title: `Submit Claim for "${report.itemName}"`,
+              content: `
+                <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;">
+                  To protect belongings, please describe identifying features not visible in the public report (e.g. unique scratches, serial numbers, wallpaper, or internal contents).
+                </p>
+                <div class="form-group">
+                  <label for="claim-desc">Confidential Identifying Details <span class="required">*</span></label>
+                  <textarea id="claim-desc" class="form-control" rows="4" placeholder="Describe confidential proof of ownership..."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="claim-contact">Preferred Contact Method</label>
+                  <input type="text" id="claim-contact" class="form-control" placeholder="e.g. Student email or phone">
+                </div>
+              `,
+              confirmText: "Submit Claim",
+              onConfirm: async () => {
+                const desc = qs("#claim-desc").value.trim();
+                const contact = qs("#claim-contact").value.trim();
+                if (!desc) {
+                  showToast("Please describe identifying details.", "danger");
+                  return;
+                }
+                await submitClaim({
+                  reportId: report.id,
+                  reportTitle: report.itemName,
+                  ownerId: report.userId,
+                  privateDescription: desc,
+                  contactPreference: contact,
+                  user: currentUser
+                });
+                showToast("Ownership claim submitted for administrative review!", "success");
+              }
+            });
+          };
+        }
+      }, 500);
+
+      // Inappropriate content report
+      qs("#btn-flag-content").onclick = () => {
+        openModal({
+          title: "Report Inappropriate Content",
+          content: `
+            <p style="font-size:0.9rem;color:var(--text-sub);margin-bottom:1rem;">
+              Campus administrators will review this post according to university safety guidelines.
+            </p>
+            <div class="form-group">
+              <label for="flag-reason">Reason for report</label>
+              <select id="flag-reason" class="form-control">
+                <option value="Inappropriate language or photos">Inappropriate language or photos</option>
+                <option value="Spam or fraudulent post">Spam or fraudulent post</option>
+                <option value="Sensitive personal data exposed">Sensitive personal data exposed</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          `,
+          confirmText: "Submit Flag",
+          onConfirm: async () => {
+            const reason = qs("#flag-reason").value;
+            if (!currentUser) {
+              showToast("Please log in to flag a report.", "warning");
+              return;
+            }
+            await addDoc(collection(db, "contentReports"), {
+              targetReportId: report.id,
+              reporterId: currentUser.uid,
+              reason,
+              status: "pending",
+              createdAt: serverTimestamp()
+            });
+            showToast("Report submitted to Campus Moderation Team.", "info");
+          }
+        });
+      };
+    });
+  </script>
+</body>
+</html>

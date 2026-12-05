@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body style="background-color: var(--bg-alt); display: flex; flex-direction: column; min-height: 100vh;">
+  <!-- Minimal Header -->
+  <header style="padding: 1.5rem; text-align: center;">
+    <a href="index.html" class="brand-logo" style="justify-content: center;">
+      <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+      <span>Campus<span>Find</span></span>
+    </a>
+  </header>
+
+  <!-- Register Card -->
+  <main style="flex: 1; display: grid; place-items: center; padding: 1.5rem;">
+    <div class="form-card" style="max-width: 480px; width: 100%;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Join CampusFind</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Register to report lost items and claim found belongings</p>
+      </div>
+
+      <div id="register-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label for="reg-name">Full Name <span class="required">*</span></label>
+          <input type="text" id="reg-name" class="form-control" required placeholder="Alex Johnson" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Campus Email Address <span class="required">*</span></label>
+          <input type="email" id="reg-email" class="form-control" required placeholder="alex@university.edu" autocomplete="email">
+          <small class="form-help">Use your official campus or student email.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password <span class="required">*</span></label>
+          <input type="password" id="reg-password" class="form-control" required placeholder="At least 8 characters" autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirm-password">Confirm Password <span class="required">*</span></label>
+          <input type="password" id="reg-confirm-password" class="form-control" required placeholder="Re-enter password" autocomplete="new-password">
+        </div>
+
+        <div class="form-group" style="display: flex; gap: 0.5rem; align-items: flex-start; margin-top: 1rem;">
+          <input type="checkbox" id="reg-terms" required style="margin-top: 0.25rem;">
+          <label for="reg-terms" style="font-size: 0.85rem; font-weight: 400; color: var(--text-sub);">
+            I agree to the <a href="about.html">Campus Honor Code</a> and will use authentic information for all reports.
+          </label>
+        </div>
+
+        <button type="submit" id="reg-btn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted);">
+        Already have an account? <a href="login.html" style="font-weight: 600;">Sign in here</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { registerUser } from "./js/auth.js";
+    import { qs, showToast } from "./js/utils.js";
+    import { validateEmail, validatePassword } from "./js/validation.js";
+
+    const form = qs("#register-form");
+    const nameInput = qs("#reg-name");
+    const emailInput = qs("#reg-email");
+    const passInput = qs("#reg-password");
+    const confirmInput = qs("#reg-confirm-password");
+    const alertBox = qs("#register-alert");
+    const submitBtn = qs("#reg-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const pass = passInput.value;
+      const confirm = confirmInput.value;
+
+      if (!validateEmail(email)) {
+        alertBox.textContent = "Please enter a valid email address.";
+        alertBox.style.display = "flex";
+        return;
+      }
+
+      if (!validatePassword(pass)) {
+        alertBox.textContent = "Password must be at least 8 characters long.";
+        alertBox.style.display = "flex";
+        return;
+      }
+
+      if (pass !== confirm) {
+        alertBox.textContent = "Passwords do not match.";
+        alertBox.style.display = "flex";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="spinner spinner-light"></div> Creating account...';
+
+      try {
+        await registerUser(email, pass, name);
+        showToast("Account created successfully! Welcome to CampusFind.", "success");
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        console.error("Registration failed:", error);
+        let msg = "Could not create account: " + error.message;
+        if (error.code === "auth/configuration-not-found" || (error.message && error.message.includes("configuration-not-found"))) {
+          msg = `
+            <div style="text-align: left; line-height: 1.5;">
+              <strong style="color: #991b1b; display: block; margin-bottom: 0.35rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Firebase Authentication is not activated yet!
+              </strong>
+              <span style="font-size: 0.85rem; color: #4b5563;">
+                To enable user sign-up in your Firebase project (<code>com-example-myapplicatio-88c23</code>):
+              </span>
+              <ol style="font-size: 0.82rem; margin: 0.5rem 0 0.5rem 1.25rem; color: #374151; padding-left: 0.25rem;">
+                <li>Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/authentication" target="_blank" rel="noopener" style="color: var(--secondary); font-weight: 600; text-decoration: underline;">Firebase Authentication Console &rarr;</a></li>
+                <li>Click the blue <strong>"Get started"</strong> button.</li>
+                <li>Under the <strong>"Sign-in method"</strong> tab, click <strong>"Email/Password"</strong>.</li>
+                <li>Turn on the <strong>"Enable"</strong> toggle switch and click <strong>"Save"</strong>.</li>
+              </ol>
+              <span style="font-size: 0.8rem; color: #6b7280;">Once saved in Firebase, return here and click Create Account again!</span>
+            </div>
+          `;
+        } else if (error.code === "auth/email-already-in-use") {
+          msg = 'An account with this email address already exists. <a href="login.html" style="font-weight:600; text-decoration:underline;">Click here to sign in</a>.';
+        } else if (error.code === "auth/weak-password") {
+          msg = "Password is too weak. Please use at least 8 characters.";
+        }
+        alertBox.innerHTML = msg;
+        alertBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

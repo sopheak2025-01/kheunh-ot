@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <!-- Global Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Injected via auth.js -->
+      </div>
+
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="user-avatar-initial">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="user-display-name">Loading...</div>
+          <div class="sidebar-user-role" id="user-role-badge">Student</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Menu</span>
+        <a href="dashboard.html" class="sidebar-link active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="my-reports.html" class="sidebar-link"><i class="fa-solid fa-folder-open"></i> My Reports</a>
+        <a href="claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Ownership Claims</a>
+        <a href="notifications.html" class="sidebar-link"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="profile.html" class="sidebar-link"><i class="fa-regular fa-user"></i> Profile Settings</a>
+
+        <span class="sidebar-section-title">Actions</span>
+        <a href="report-lost.html" class="sidebar-link"><i class="fa-solid fa-arrow-trend-down"></i> Report Lost Item</a>
+        <a href="report-found.html" class="sidebar-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found Item</a>
+        <a href="browse.html" class="sidebar-link"><i class="fa-solid fa-compass"></i> Browse Board</a>
+
+        <div id="admin-sidebar-section" style="display: none;">
+          <span class="sidebar-section-title">Administration</span>
+          <a href="admin.html" class="sidebar-link" style="color: #9333ea;"><i class="fa-solid fa-shield-halved" style="color:#9333ea;"></i> Admin Console</a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="sidebar-logout-btn" class="btn btn-outline btn-sm" style="width: 100%;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <!-- Welcome Header -->
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1 id="welcome-greeting">Student Dashboard</h1>
+            <p>Track your reported items, review ownership claims, and view updates.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <a href="report-lost.html" class="btn btn-danger"><i class="fa-solid fa-plus"></i> Report Lost</a>
+            <a href="report-found.html" class="btn btn-accent"><i class="fa-solid fa-plus"></i> Report Found</a>
+          </div>
+        </div>
+
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon-wrap primary"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-total-reports">0</div>
+              <div class="stat-label">Total Reports</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap danger"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-lost-reports">0</div>
+              <div class="stat-label">Lost Items</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap success"><i class="fa-solid fa-hand-holding-hand"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-found-reports">0</div>
+              <div class="stat-label">Found Items</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap info"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-resolved-reports">0</div>
+              <div class="stat-label">Resolved / Returned</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap warning"><i class="fa-solid fa-handshake"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="dash-pending-claims">0</div>
+              <div class="stat-label">Pending Claims</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent User Reports Table -->
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">My Recent Activity</h3>
+            <a href="my-reports.html" class="btn btn-outline btn-sm">Manage All Reports &rarr;</a>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Name</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-reports-body">
+                <tr><td colspan="7" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "./js/auth.js";
+    import { fetchUserStats } from "./js/profile.js";
+    import { getUserReports } from "./js/reports.js";
+    import { qs, formatDate, escapeHTML } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user, profile } = await requireAuth();
+
+      // Populate User Header & Sidebar
+      qs("#user-display-name").textContent = profile.displayName || "Campus Student";
+      qs("#user-avatar-initial").textContent = (profile.displayName || "U").charAt(0).toUpperCase();
+      qs("#welcome-greeting").textContent = `Welcome back, ${profile.displayName || "Student"}!`;
+
+      if (profile.role === "admin") {
+        qs("#user-role-badge").textContent = "Administrator";
+        qs("#admin-sidebar-section").style.display = "block";
+      }
+
+      qs("#sidebar-logout-btn").onclick = () => logoutUser();
+
+      // Load User Statistics
+      const stats = await fetchUserStats(user.uid);
+      qs("#dash-total-reports").textContent = stats.totalReports;
+      qs("#dash-lost-reports").textContent = stats.lostCount;
+      qs("#dash-found-reports").textContent = stats.foundCount;
+      qs("#dash-resolved-reports").textContent = stats.resolvedCount;
+      qs("#dash-pending-claims").textContent = stats.pendingClaims;
+
+      // Load Recent User Reports
+      const reports = await getUserReports(user.uid);
+      const tableBody = qs("#dash-recent-reports-body");
+
+      if (reports.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              You haven't submitted any lost or found reports yet.
+              <div style="margin-top: 1rem;">
+                <a href="report-lost.html" class="btn btn-primary btn-sm">Report Lost Item</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      } else {
+        tableBody.innerHTML = reports.slice(0, 5).map(r => {
+          const typeBadge = r.reportType === "lost" 
+            ? '<span class="badge badge-lost">Lost</span>' 
+            : '<span class="badge badge-found">Found</span>';
+          const statusBadge = r.status === "resolved" 
+            ? '<span class="badge badge-resolved">Resolved</span>' 
+            : '<span class="badge badge-pending">Active</span>';
+
+          return `
+            <tr>
+              <td><strong>${escapeHTML(r.itemName)}</strong></td>
+              <td>${typeBadge}</td>
+              <td>${escapeHTML(r.category)}</td>
+              <td>${escapeHTML(r.location)}</td>
+              <td>${formatDate(r.incidentDate || r.createdAt)}</td>
+              <td>${statusBadge}</td>
+              <td class="actions">
+                <a href="item-details.html?id=${r.id}" class="btn btn-outline btn-sm">View</a>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    });
+  </script>
+</body>
+</html>

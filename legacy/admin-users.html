@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Accounts | Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7e22ce, #9333ea);"><i class="fa-solid fa-shield-halved"></i></div>
+        <span>Campus<span>Admin</span></span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user"></i> Student View</a>
+      </nav>
+      <div class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Admin Management</span>
+        <a href="admin.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Platform Overview</a>
+        <a href="admin-reports.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> Manage Reports</a>
+        <a href="admin-claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Review Claims</a>
+        <a href="admin-users.html" class="sidebar-link active"><i class="fa-solid fa-users-gear"></i> User Accounts</a>
+        <a href="admin-categories.html" class="sidebar-link"><i class="fa-solid fa-tags"></i> Item Categories</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="adm-users-logout" class="btn btn-outline btn-sm" style="width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>User Accounts &amp; Permissions</h1>
+            <p>Assign administrative privileges and manage campus community member statuses.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Registered Campus Accounts</h3>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>Current Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th style="text-align: right;">Manage Role</th>
+                </tr>
+              </thead>
+              <tbody id="adm-users-tbody">
+                <tr><td colspan="6" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAdmin, logoutUser } from "./js/auth.js";
+    import { getAllUsers, updateUserRole, updateUserStatus } from "./js/admin.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user: currentAdmin } = await requireAdmin();
+      qs("#adm-users-logout").onclick = () => logoutUser();
+
+      const tbody = qs("#adm-users-tbody");
+
+      async function loadUsers() {
+        const users = await getAllUsers();
+        if (users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;">No user accounts found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = users.map(u => `
+          <tr>
+            <td>
+              <div class="table-user">
+                <div class="table-user-img">${(u.displayName || "U").charAt(0).toUpperCase()}</div>
+                <strong>${escapeHTML(u.displayName || "User")}</strong>
+              </div>
+            </td>
+            <td>${escapeHTML(u.email)}</td>
+            <td><span class="badge ${u.role === 'admin' ? 'badge-admin' : 'badge-approved'}">${escapeHTML(u.role || 'student')}</span></td>
+            <td><span class="badge badge-found">${escapeHTML(u.accountStatus || 'active')}</span></td>
+            <td>${formatDate(u.createdAt)}</td>
+            <td class="actions">
+              <select class="form-control role-select" data-id="${u.id}" style="width: auto; display: inline-block; padding: 0.3rem 0.6rem; font-size: 0.8rem;">
+                <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
+                <option value="moderator" ${u.role === 'moderator' ? 'selected' : ''}>Moderator</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Administrator</option>
+              </select>
+              ${u.id !== currentAdmin.uid ? `<button class="btn btn-outline btn-sm status-toggle" data-id="${escapeHTML(u.id)}" data-status="${escapeHTML(u.accountStatus || "active")}" style="margin-left:0.4rem;">${(u.accountStatus || "active") === "suspended" ? "Reactivate" : "Suspend"}</button>` : ""}
+            </td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll(".role-select").forEach(sel => {
+          sel.onchange = async () => {
+            const targetId = sel.dataset.id;
+            const newRole = sel.value;
+            await updateUserRole(currentAdmin, targetId, newRole);
+            showToast(`Role updated to ${newRole.toUpperCase()}.`, "success");
+            await loadUsers();
+          };
+        });
+
+        tbody.querySelectorAll(".status-toggle").forEach(btn => {
+          btn.onclick = async () => {
+            const newStatus = btn.dataset.status === "suspended" ? "active" : "suspended";
+            await updateUserStatus(currentAdmin, btn.dataset.id, newStatus);
+            showToast(newStatus === "suspended" ? "Account suspended." : "Account reactivated.", "success");
+            await loadUsers();
+          };
+        });
+      }
+
+      await loadUsers();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KHEUNH-OT">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <!-- magnifying glass -->
+  <circle cx="28" cy="27" r="14" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="5"/>
+  <path d="M38.5 37.5 L50 49" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <!-- "found it" check -->
+  <path d="M21 27.5 L26 32.5 L35 22.5" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

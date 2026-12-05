@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Categories | Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7e22ce, #9333ea);"><i class="fa-solid fa-shield-halved"></i></div>
+        <span>Campus<span>Admin</span></span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user"></i> Student View</a>
+      </nav>
+      <div class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Admin Management</span>
+        <a href="admin.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Platform Overview</a>
+        <a href="admin-reports.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> Manage Reports</a>
+        <a href="admin-claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Review Claims</a>
+        <a href="admin-users.html" class="sidebar-link"><i class="fa-solid fa-users-gear"></i> User Accounts</a>
+        <a href="admin-categories.html" class="sidebar-link active"><i class="fa-solid fa-tags"></i> Item Categories</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="adm-cat-logout" class="btn btn-outline btn-sm" style="width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container" style="max-width: 800px;">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Campus Item Categories</h1>
+            <p>Define classification categories used for reporting lost and found belongings.</p>
+          </div>
+        </div>
+
+        <!-- Add Category Form -->
+        <div class="form-card" style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Add New Category</h3>
+          <form id="add-category-form" style="display: flex; gap: 0.75rem;">
+            <input type="text" id="new-category-input" class="form-control" required placeholder="e.g. Sports Equipment / Musical Instruments">
+            <button type="submit" class="btn btn-primary" style="flex-shrink: 0;"><i class="fa-solid fa-plus"></i> Add Category</button>
+          </form>
+        </div>
+
+        <!-- Category List -->
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">Active Categories</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category Name</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="categories-tbody">
+                <tr><td colspan="3" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAdmin, logoutUser } from "./js/auth.js";
+    import { db } from "./js/firebase-config.js";
+    import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { DEFAULT_CATEGORIES, categorySlug } from "./js/categories.js";
+    import { qs, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await requireAdmin();
+      qs("#adm-cat-logout").onclick = () => logoutUser();
+
+      const tbody = qs("#categories-tbody");
+      let categories = [];
+
+      async function loadCategories() {
+        let snap = await getDocs(collection(db, "categories"));
+
+        if (snap.empty) {
+          // First visit: add the default list once. Fixed document ids make this safe to repeat.
+          await Promise.all(DEFAULT_CATEGORIES.map(name =>
+            setDoc(doc(db, "categories", categorySlug(name)), { name, isActive: true, createdAt: serverTimestamp() })
+          ));
+          snap = await getDocs(collection(db, "categories"));
+        }
+
+        categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        categories.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        renderTable();
+      }
+
+      function renderTable() {
+        if (categories.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--text-muted);">No categories yet. Add one above.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = categories.map(c => {
+          const active = c.isActive !== false;
+          return `
+          <tr>
+            <td><strong>${escapeHTML(c.name)}</strong></td>
+            <td><span class="badge ${active ? "badge-approved" : "badge-pending"}">${active ? "Active" : "Hidden"}</span></td>
+            <td class="actions">
+              <button class="btn btn-outline btn-sm btn-toggle-cat" data-id="${escapeHTML(c.id)}">${active ? "Hide" : "Show"}</button>
+              <button class="btn btn-outline btn-sm btn-delete-cat" data-id="${escapeHTML(c.id)}" data-name="${escapeHTML(c.name)}" style="color:var(--danger); border-color:#fca5a5;">
+                <i class="fa-solid fa-trash"></i> Remove
+              </button>
+            </td>
+          </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll(".btn-toggle-cat").forEach(btn => {
+          btn.onclick = async () => {
+            const cat = categories.find(c => c.id === btn.dataset.id);
+            if (!cat) return;
+            const nowActive = cat.isActive === false;
+            try {
+              await updateDoc(doc(db, "categories", cat.id), { isActive: nowActive });
+              showToast(nowActive ? "Category is visible again." : "Category hidden from the forms and filters.", "success");
+              await loadCategories();
+            } catch (err) {
+              showToast("Could not update category: " + err.message, "danger");
+            }
+          };
+        });
+
+        tbody.querySelectorAll(".btn-delete-cat").forEach(btn => {
+          btn.onclick = () => {
+            openModal({
+              title: "Remove category",
+              content: `<p>Remove <strong>${escapeHTML(btn.dataset.name)}</strong>? Existing reports keep their category name. To keep it available but out of the forms, use <strong>Hide</strong> instead.</p>`,
+              confirmText: "Remove",
+              onConfirm: async () => {
+                try {
+                  await deleteDoc(doc(db, "categories", btn.dataset.id));
+                  showToast("Category removed.", "info");
+                  await loadCategories();
+                } catch (err) {
+                  showToast("Could not remove category: " + err.message, "danger");
+                }
+              }
+            });
+          };
+        });
+      }
+
+      qs("#add-category-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const input = qs("#new-category-input");
+        const name = input.value.trim().replace(/\s+/g, " ");
+        if (!name) return;
+        if (name.length > 40) {
+          showToast("Category names can be at most 40 characters.", "danger");
+          return;
+        }
+        if (categories.some(c => String(c.name).toLowerCase() === name.toLowerCase())) {
+          showToast("That category already exists.", "danger");
+          return;
+        }
+
+        try {
+          await setDoc(doc(db, "categories", categorySlug(name)), { name, isActive: true, createdAt: serverTimestamp() });
+          input.value = "";
+          showToast("Category added. It now appears on the report forms and Browse filter.", "success");
+          await loadCategories();
+        } catch (err) {
+          showToast("Could not add category: " + err.message, "danger");
+        }
+      };
+
+      await loadCategories();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Items | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Global Header -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link active"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <main class="page-wrapper">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1>Browse Lost &amp; Found Items</h1>
+        <p>Search active campus reports, apply filters, and help belongings return home.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="report-lost.html" class="btn btn-danger btn-sm"><i class="fa-solid fa-plus"></i> Lost Item</a>
+        <a href="report-found.html" class="btn btn-accent btn-sm"><i class="fa-solid fa-plus"></i> Found Item</a>
+      </div>
+    </div>
+
+    <!-- Filters & Search Toolbar -->
+    <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 2rem; box-shadow: var(--shadow-xs);">
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <!-- Keyword input -->
+        <div style="flex: 2; min-width: 240px; position: relative;">
+          <input type="text" id="browse-search-input" class="form-control" placeholder="Search item, location, keyword...">
+        </div>
+
+        <!-- Type filter -->
+        <div style="flex: 1; min-width: 140px;">
+          <select id="browse-type-filter" class="form-control">
+            <option value="all">All Types</option>
+            <option value="lost">Lost Only</option>
+            <option value="found">Found Only</option>
+          </select>
+        </div>
+
+        <!-- Category filter -->
+        <div style="flex: 1; min-width: 160px;">
+          <select id="browse-category-filter" class="form-control">
+            <option value="all">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Phones and tablets">Phones and tablets</option>
+            <option value="Wallets and purses">Wallets and purses</option>
+            <option value="Bags and backpacks">Bags and backpacks</option>
+            <option value="Books and documents">Books and documents</option>
+            <option value="Keys">Keys</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Student ID cards">Student ID cards</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <!-- Status filter -->
+        <div style="flex: 1; min-width: 130px;">
+          <select id="browse-status-filter" class="form-control">
+            <option value="all">All Status</option>
+            <option value="active" selected>Active Only</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+
+        <!-- Sort filter -->
+        <div style="flex: 1; min-width: 140px;">
+          <select id="browse-sort-filter" class="form-control">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+
+        <button id="browse-reset-btn" class="btn btn-outline" title="Reset all filters">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+      </div>
+
+      <div id="browse-category-pills" style="margin-top: 0.9rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;"></div>
+
+      <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+        <span id="browse-count">Loading reports...</span>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="browse-empty" class="empty-state" style="display: none;">
+      <i class="fa-solid fa-magnifying-glass empty-state-icon"></i>
+      <h3>No matching reports found</h3>
+      <p>Try modifying your keyword, switching filters, or resetting the search.</p>
+      <button id="browse-empty-reset" class="btn btn-outline">Clear Filters</button>
+    </div>
+
+    <!-- Item Cards Grid -->
+    <div id="browse-grid" class="item-grid">
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/electronics.svg" alt="Silver 13-inch MacBook Air">
+          <div class="item-card-type-badge"><span class="badge badge-lost"><i class="fa-solid fa-arrow-trend-down"></i> Lost</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Electronics</span>
+          <h3 class="item-card-title">Silver 13-inch MacBook Air</h3>
+          <p class="item-card-desc">Left near window study pods on Library 2nd floor. Has a national parks sticker on top lid.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Main Library, 2nd Floor</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 28, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_1" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/phones-tablets.svg" alt="iPad Air 5th Gen with Apple Pencil">
+          <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Phones and tablets</span>
+          <h3 class="item-card-title">Space Gray iPad Air (5th Gen) with Apple Pencil</h3>
+          <p class="item-card-desc">Found on desk in Chemistry Lab 304. Magnetic Apple Pencil attached to top edge.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Physical Sciences Building, Lab 304</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_4" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/wallets-purses.svg" alt="Brown Leather Bi-fold Wallet">
+          <div class="item-card-type-badge"><span class="badge badge-lost"><i class="fa-solid fa-arrow-trend-down"></i> Lost</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Wallets and purses</span>
+          <h3 class="item-card-title">Brown Leather Bi-fold Wallet</h3>
+          <p class="item-card-desc">Timberland leather wallet containing debit card and metro transit pass. No cash inside.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Campus Recreation Center Locker Room</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 27, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_5" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/bags-backpacks.svg" alt="Natural Canvas Tote Bag with Pins">
+          <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Bags and backpacks</span>
+          <h3 class="item-card-title">Natural Canvas Tote Bag with Enamel Pins</h3>
+          <p class="item-card-desc">Heavyweight beige cotton tote bag with 3 botanical art pins on shoulder strap.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Art &amp; Architecture Courtyard</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_8" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/keys.svg" alt="Subaru Car Key Fob with Lanyard">
+          <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Keys</span>
+          <h3 class="item-card-title">Subaru Keyless Entry Fob with Red Lanyard</h3>
+          <p class="item-card-desc">Car remote fob with red university woven lanyard and grocery loyalty tag.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>North Parking Garage, Level 2</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_12" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+
+      <article class="item-card">
+        <div class="item-card-media">
+          <img src="assets/images/other.svg" alt="32oz Pacific Blue HydroFlask">
+          <div class="item-card-type-badge"><span class="badge badge-found"><i class="fa-solid fa-check"></i> Found</span></div>
+        </div>
+        <div class="item-card-body">
+          <span class="item-card-category">Other</span>
+          <h3 class="item-card-title">32oz Pacific Blue HydroFlask with Stickers</h3>
+          <p class="item-card-desc">Wide-mouth blue metal flask covered with national parks and robotics club stickers.</p>
+          <div class="item-card-meta">
+            <div class="item-card-meta-row"><i class="fa-solid fa-location-dot"></i><span>Science Complex, Hall B</span></div>
+            <div class="item-card-meta-row"><i class="fa-regular fa-calendar"></i><span>Nov 29, 2026</span></div>
+          </div>
+          <a href="item-details.html?id=demo_20" class="btn btn-outline btn-sm" style="margin-top:auto;width:100%;">View Details &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom" style="max-width: 1240px; margin: 0 auto; padding: 1.5rem; text-align: center;">
+      <span>&copy; <span id="current-year"></span> CampusFind University System.</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initAuthListener } from "./js/auth.js";
+    import { SearchEngine } from "./js/search.js";
+    import { qs, escapeHTML } from "./js/utils.js";
+    import { DEFAULT_CATEGORIES, getActiveCategories, populateCategorySelect } from "./js/categories.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      initAuthListener();
+      qs("#current-year").textContent = new Date().getFullYear();
+
+      const engine = new SearchEngine({
+        containerId: "browse-grid",
+        emptyId: "browse-empty",
+        countId: "browse-count"
+      });
+
+      // Parse URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryParam = urlParams.get("q") || "";
+      const typeParam = urlParams.get("type") || "all";
+      const catParam = urlParams.get("category") || "all";
+
+      const searchInput = qs("#browse-search-input");
+      const typeSelect = qs("#browse-type-filter");
+      const categorySelect = qs("#browse-category-filter");
+      const statusSelect = qs("#browse-status-filter");
+      const sortSelect = qs("#browse-sort-filter");
+      const pillsContainer = qs("#browse-category-pills");
+
+      let activeCategories = [...DEFAULT_CATEGORIES];
+
+      function normalizeCategory(val) {
+        return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function applySelectValueCaseInsensitive(selectEl, rawValue) {
+        if (!selectEl) return;
+        const target = normalizeCategory(rawValue);
+        if (!target) {
+          selectEl.value = "all";
+          return;
+        }
+        const match = Array.from(selectEl.options).find(
+          opt => normalizeCategory(opt.value) === target
+        );
+        selectEl.value = match ? match.value : "all";
+      }
+
+      if (queryParam) searchInput.value = queryParam;
+      if (typeParam) applySelectValueCaseInsensitive(typeSelect, typeParam);
+      if (catParam) applySelectValueCaseInsensitive(categorySelect, catParam);
+
+      function renderCategoryPills(categories, selected) {
+        if (!pillsContainer) return;
+        const selectedNorm = normalizeCategory(selected) || "all";
+        const options = [{ label: "All Categories", value: "all" }, ...categories.map(c => ({ label: c, value: c }))];
+        pillsContainer.innerHTML = options.map(opt => {
+          const isActive = normalizeCategory(opt.value) === selectedNorm;
+          const cls = isActive ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+          return `<button type="button" class="${cls} browse-cat-pill" data-category="${escapeHTML(opt.value)}">${escapeHTML(opt.label)}</button>`;
+        }).join("");
+
+        pillsContainer.querySelectorAll(".browse-cat-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            categorySelect.value = btn.dataset.category;
+            triggerFilter();
+          });
+        });
+      }
+
+      function syncCategoryPills() {
+        renderCategoryPills(activeCategories, categorySelect.value);
+      }
+
+      function triggerFilter() {
+        syncCategoryPills();
+        engine.applyFilters({
+          keyword: searchInput.value,
+          type: typeSelect.value,
+          category: categorySelect.value,
+          status: statusSelect.value,
+          sortBy: sortSelect.value
+        });
+      }
+
+      // Attach event listeners immediately so user selections work right away
+      searchInput.addEventListener("input", triggerFilter);
+      typeSelect.addEventListener("change", triggerFilter);
+      categorySelect.addEventListener("change", triggerFilter);
+      statusSelect.addEventListener("change", triggerFilter);
+      sortSelect.addEventListener("change", triggerFilter);
+
+      const resetAction = () => {
+        searchInput.value = "";
+        typeSelect.value = "all";
+        categorySelect.value = "all";
+        statusSelect.value = "all";
+        sortSelect.value = "newest";
+        triggerFilter();
+      };
+
+      qs("#browse-reset-btn").addEventListener("click", resetAction);
+      qs("#browse-empty-reset").addEventListener("click", resetAction);
+
+      syncCategoryPills();
+
+      // Load categories and reports in parallel without blocking event listeners
+      const [, loadedCategories] = await Promise.all([
+        populateCategorySelect(categorySelect, { includeAll: true }).then(() => {
+          if (catParam && categorySelect.value === "all") {
+            applySelectValueCaseInsensitive(categorySelect, catParam);
+          }
+        }),
+        getActiveCategories()
+      ]);
+
+      activeCategories = loadedCategories;
+      syncCategoryPills();
+
+      await engine.loadInitialData();
+      triggerFilter();
+    });
+  </script>
+</body>
+</html>

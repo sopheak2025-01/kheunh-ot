@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body style="background-color: var(--bg-alt); display: flex; flex-direction: column; min-height: 100vh;">
+  <!-- Minimal Header -->
+  <header style="padding: 1.5rem; text-align: center;">
+    <a href="index.html" class="brand-logo" style="justify-content: center;">
+      <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+      <span>Campus<span>Find</span></span>
+    </a>
+  </header>
+
+  <!-- Login Card -->
+  <main style="flex: 1; display: grid; place-items: center; padding: 1.5rem;">
+    <div class="form-card" style="max-width: 440px; width: 100%;">
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">Welcome back
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">Enter your university credentials to access CampusFind
+        </p>
+      </div>
+
+      <div id="login-alert" class="alert alert-danger" style="display: none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Campus Email Address <span class="required">*</span></label>
+          <input type="email" id="login-email" class="form-control" required placeholder="student@university.edu"
+            autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label for="login-password" style="margin-bottom: 0;">Password <span class="required">*</span></label>
+            <a href="#" id="forgot-password-link" style="font-size: 0.8rem;">Forgot password?</a>
+          </div>
+          <input type="password" id="login-password" class="form-control" required placeholder="••••••••"
+            autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div
+        style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted);">
+        Don't have an account yet? <a href="register.html" style="font-weight: 600;">Create an account</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { loginUser, sendPasswordReset } from "./js/auth.js";
+    import { qs, showToast, openModal } from "./js/utils.js";
+    import { validateEmail } from "./js/validation.js";
+
+    const form = qs("#login-form");
+    const emailInput = qs("#login-email");
+    const passInput = qs("#login-password");
+    const alertBox = qs("#login-alert");
+    if (new URLSearchParams(window.location.search).get("suspended")) {
+      alertBox.textContent = "This account has been suspended. Please contact Campus Security.";
+      alertBox.style.display = "block";
+    }
+    const submitBtn = qs("#login-btn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+
+      const email = emailInput.value.trim();
+      const password = passInput.value;
+
+      if (!validateEmail(email)) {
+        alertBox.textContent = "Please enter a valid university email address.";
+        alertBox.style.display = "flex";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="spinner spinner-light"></div> Signing in...';
+
+      try {
+        await loginUser(email, password);
+        showToast("Signed in successfully!", "success");
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        console.error("Login failed:", error);
+        let msg = "Invalid email or password. Please try again.";
+        if (error.code === "auth/configuration-not-found" || (error.message && error.message.includes("configuration-not-found"))) {
+          msg = `
+            <div style="text-align: left; line-height: 1.5;">
+              <strong style="color: #991b1b; display: block; margin-bottom: 0.35rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Firebase Authentication is not activated yet!
+              </strong>
+              <span style="font-size: 0.85rem; color: #4b5563;">
+                To enable login in your Firebase project (<code>com-example-myapplicatio-88c23</code>):
+              </span>
+              <ol style="font-size: 0.82rem; margin: 0.5rem 0 0.5rem 1.25rem; color: #374151; padding-left: 0.25rem;">
+                <li>Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/authentication" target="_blank" rel="noopener" style="color: var(--secondary); font-weight: 600; text-decoration: underline;">Firebase Authentication Console &rarr;</a></li>
+                <li>Click the blue <strong>"Get started"</strong> button.</li>
+                <li>Under the <strong>"Sign-in method"</strong> tab, click <strong>"Email/Password"</strong>.</li>
+                <li>Turn on the <strong>"Enable"</strong> toggle switch and click <strong>"Save"</strong>.</li>
+              </ol>
+            </div>
+          `;
+        } else if (error.code === "auth/user-disabled") {
+          msg = error.message;
+        } else if (error.code === "auth/user-not-found") {
+          msg = 'No user found with this email. <a href="register.html" style="font-weight:600; text-decoration:underline;">Click here to register</a>.';
+        } else if (error.code === "auth/wrong-password" || error.code === "auth/invalid-credential") {
+          msg = "Incorrect email or password. Please check your credentials.";
+        } else if (error.code === "auth/too-many-requests") {
+          msg = "Too many attempts. Please try again later.";
+        }
+        alertBox.innerHTML = msg;
+        alertBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In';
+      }
+    });
+
+    qs("#forgot-password-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      const userEmail = emailInput.value.trim();
+      openModal({
+        title: "Reset Password",
+        content: `
+          <p style="font-size:0.95rem;color:var(--text-sub);margin-bottom:1rem;">
+            Enter your campus email address to receive a secure password reset link from Firebase.
+          </p>
+          <div class="form-group">
+            <label for="reset-email">Email Address</label>
+            <input type="email" id="reset-email" class="form-control" value="${userEmail.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]))}" placeholder="student@university.edu">
+          </div>
+        `,
+        confirmText: "Send Reset Link",
+        onConfirm: async () => {
+          const resetInput = qs("#reset-email");
+          const target = resetInput ? resetInput.value.trim() : "";
+          if (!validateEmail(target)) {
+            showToast("Please provide a valid email.", "danger");
+            return;
+          }
+          try {
+            await sendPasswordReset(target);
+            showToast("Password reset email sent! Check your inbox.", "success");
+          } catch (err) {
+            showToast("Failed to send reset link: " + err.message, "danger");
+          }
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

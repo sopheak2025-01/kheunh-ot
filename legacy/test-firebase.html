@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Storage & Firestore Live Tester | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .test-step {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: var(--transition);
+    }
+    .test-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .status-pending { background: #f1f5f9; color: #64748b; }
+    .status-running { background: #fef3c7; color: #d97706; animation: spin 1s infinite linear; }
+    .status-success { background: #dcfce7; color: #16a34a; }
+    .status-failed { background: #fee2e2; color: #dc2626; }
+    .log-output {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body style="background: var(--bg-alt); padding: 2rem 1rem;">
+  <div style="max-width: 680px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <a href="index.html" class="brand-logo" style="justify-content: center; margin-bottom: 1rem;">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">
+        Firebase Storage &amp; Database Tester
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Run a live check to verify that images and data are successfully uploaded to your Firebase cloud project.
+      </p>
+      <div style="margin-top: 0.75rem;">
+        <span class="badge badge-approved" id="project-id-badge">Project: com-example-myapplicatio-88c23</span>
+      </div>
+    </div>
+
+    <div class="form-card" style="margin-bottom: 1.5rem;">
+      <!-- Step 1: Image Upload -->
+      <div class="form-group">
+        <label><strong>Choose or Drag &amp; Drop a Photo:</strong></label>
+        <div class="file-dropzone" id="test-dropzone">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <p><strong>Click to browse</strong> or drag &amp; drop a photo here</p>
+          <small style="color:var(--text-muted)">Supports JPG, PNG, or WebP</small>
+          <input type="file" id="test-photo-input" accept="image/*" style="display: none;">
+        </div>
+        <div id="test-preview-box" class="preview-container" style="display: none;">
+          <img id="test-selected-preview" class="preview-thumbnail" alt="Selected">
+          <div>
+            <p id="test-file-info" style="font-size:0.85rem; font-weight:600;"></p>
+            <button type="button" id="test-clear-btn" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;">
+              <i class="fa-solid fa-trash"></i> Clear Photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-run-test" class="btn btn-primary btn-lg" style="width: 100%;">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Test Firebase Upload Now
+      </button>
+
+      <div id="test-results" style="margin-top: 2rem; display: none;">
+        <!-- Check 1: Authentication -->
+        <div class="test-step" id="step-auth">
+          <div class="test-icon status-pending" id="icon-auth"><i class="fa-solid fa-user-shield"></i></div>
+          <div style="flex: 1;">
+            <strong style="color: var(--text-main); font-size: 1rem;">Firebase Authentication (Email/Password)</strong>
+            <p id="msg-auth" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Waiting...</p>
+          </div>
+        </div>
+
+        <!-- Check 2: Firestore -->
+        <div class="test-step" id="step-firestore">
+          <div class="test-icon status-pending" id="icon-firestore"><i class="fa-solid fa-database"></i></div>
+          <div style="flex: 1;">
+            <strong style="color: var(--text-main); font-size: 1rem;">Cloud Firestore Database</strong>
+            <p id="msg-firestore" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Waiting...</p>
+          </div>
+        </div>
+
+        <!-- Check 3: Storage -->
+        <div class="test-step" id="step-storage">
+          <div class="test-icon status-pending" id="icon-storage"><i class="fa-solid fa-image"></i></div>
+          <div style="flex: 1;">
+            <strong style="color: var(--text-main); font-size: 1rem;">Firebase Cloud Storage (Photo Upload)</strong>
+            <p id="msg-storage" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Waiting...</p>
+            <div id="storage-preview-box" style="margin-top: 0.75rem; display: none;">
+              <img id="storage-uploaded-img" style="max-height: 120px; border-radius: 8px; border: 1px solid var(--border);" alt="Uploaded from cloud">
+              <div style="margin-top: 0.4rem;">
+                <a id="storage-download-link" href="#" target="_blank" rel="noopener" style="font-size: 0.8rem; font-weight: 600;">
+                  Open file directly from Google Cloud URL &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Links -->
+        <div id="firebase-console-shortcuts" style="display: none; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-md); padding: 1.25rem; text-align: center;">
+          <h4 style="color: #166534; font-size: 1.05rem; margin-bottom: 0.4rem;">
+            <i class="fa-solid fa-circle-check"></i> Test Completed Successfully!
+          </h4>
+          <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
+            Your Firebase Storage and Firestore Database are officially verified and working.
+          </p>
+          <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+            <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/storage" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background: white;">
+              <i class="fa-solid fa-folder-open"></i> View in Firebase Storage Console
+            </a>
+            <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/firestore" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background: white;">
+              <i class="fa-solid fa-database"></i> View in Firestore Console
+            </a>
+            <a href="browse.html" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-compass"></i> Open CampusFind Browse Board
+            </a>
+          </div>
+        </div>
+
+        <div class="log-output" id="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db, storage, firebaseConfig } from "./js/firebase-config.js";
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+    import { qs, compressImage } from "./js/utils.js";
+
+    const btn = qs("#btn-run-test");
+    const dropzone = qs("#test-dropzone");
+    const fileInput = qs("#test-photo-input");
+    const previewBox = qs("#test-preview-box");
+    const previewImg = qs("#test-selected-preview");
+    const fileInfo = qs("#test-file-info");
+    const clearBtn = qs("#test-clear-btn");
+    const resultsBox = qs("#test-results");
+    const logBox = qs("#log-box");
+
+    let chosenFile = null;
+
+    dropzone.onclick = () => fileInput.click();
+    fileInput.onchange = () => handlePickedFile(fileInput.files[0]);
+
+    // Drag & Drop Listeners
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = "copy";
+      }
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add("dragover");
+    });
+
+    ["dragleave", "dragend"].forEach(name => {
+      dropzone.addEventListener(name, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove("dragover");
+      let file = null;
+      if (e.dataTransfer) {
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          file = e.dataTransfer.files[0];
+        } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+          const item = e.dataTransfer.items[0];
+          if (item.kind === "file") {
+            file = item.getAsFile();
+          }
+        }
+      }
+      if (file) {
+        handlePickedFile(file);
+      }
+    });
+
+    window.addEventListener("dragover", e => e.preventDefault());
+    window.addEventListener("drop", e => e.preventDefault());
+
+    function handlePickedFile(file) {
+      if (!file) return;
+      const validExts = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".jfif", ".bmp", ".svg"];
+      const isImg = (file.type && file.type.startsWith("image/")) || validExts.some(ext => (file.name || "").toLowerCase().endsWith(ext));
+      if (!isImg) {
+        alert("Please drop a valid image file (JPG, PNG, WebP, GIF).");
+        return;
+      }
+      chosenFile = file;
+      // Instant visual preview with URL.createObjectURL (0ms latency)
+      if (previewImg._blobUrl) {
+        URL.revokeObjectURL(previewImg._blobUrl);
+      }
+      const blobUrl = URL.createObjectURL(file);
+      previewImg._blobUrl = blobUrl;
+      previewImg.src = blobUrl;
+      fileInfo.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+      previewBox.style.display = "flex";
+    }
+
+    clearBtn.onclick = () => {
+      if (previewImg._blobUrl) {
+        URL.revokeObjectURL(previewImg._blobUrl);
+        previewImg._blobUrl = null;
+      }
+      chosenFile = null;
+      fileInput.value = "";
+      previewBox.style.display = "none";
+    };
+
+    function log(msg) {
+      logBox.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // Generate a simple canvas test image if user didn't pick a file
+    async function getSampleImageBlob() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 300;
+      canvas.height = 200;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#1e3a8a";
+      ctx.fillRect(0, 0, 300, 200);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CampusFind", 150, 90);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "14px sans-serif";
+      ctx.fillText("Storage Test: " + new Date().toLocaleTimeString(), 150, 125);
+      return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    }
+
+    btn.onclick = async () => {
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner spinner-light"></div> Testing Cloud Connection...';
+      resultsBox.style.display = "block";
+      logBox.textContent = "";
+      log("Starting Firebase Cloud Verification for project: " + firebaseConfig.projectId);
+
+      // ============================================
+      // 1. TEST FIREBASE AUTHENTICATION
+      // ============================================
+      const iconAuth = qs("#icon-auth");
+      const msgAuth = qs("#msg-auth");
+      iconAuth.className = "test-icon status-running";
+      iconAuth.innerHTML = '<i class="fa-solid fa-spinner"></i>';
+      msgAuth.textContent = "Probing Firebase Authentication configuration...";
+      log("Probing Firebase Authentication endpoint...");
+
+      let authSuccess = false;
+      try {
+        // Attempt a dummy sign-in to test whether Identity Platform / Email provider is configured
+        await signInWithEmailAndPassword(auth, "probe-status-check@university.edu", "dummyPassword123!");
+        authSuccess = true;
+      } catch (authErr) {
+        log("Auth API response code: " + authErr.code);
+        if (authErr.code === "auth/configuration-not-found") {
+          iconAuth.className = "test-icon status-failed";
+          iconAuth.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          msgAuth.innerHTML = `
+            <span style="color:var(--danger)">
+              <strong>Not Activated!</strong> Firebase Authentication is disabled.
+              <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/authentication" target="_blank" rel="noopener" style="color:var(--secondary); text-decoration:underline; font-weight:600; display:block; margin-top:4px;">
+                Open Firebase Console &rarr; Click 'Get started' &rarr; Enable 'Email/Password'
+              </a>
+            </span>
+          `;
+          log("ERROR in Auth: Configuration not found. Identity Platform is not enabled.");
+        } else if (authErr.code === "auth/user-not-found" || authErr.code === "auth/wrong-password" || authErr.code === "auth/invalid-credential") {
+          // These errors prove that Firebase Auth service is ALIVE, active, and reachable!
+          iconAuth.className = "test-icon status-success";
+          iconAuth.innerHTML = '<i class="fa-solid fa-check"></i>';
+          msgAuth.innerHTML = '<strong style="color:var(--success)">Firebase Authentication service is active &amp; ready!</strong>';
+          log("Auth service successfully verified (Identity Platform is active).");
+          authSuccess = true;
+        } else {
+          iconAuth.className = "test-icon status-failed";
+          iconAuth.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          msgAuth.innerHTML = `<span style="color:var(--danger)">Auth response: ${authErr.message}</span>`;
+          log("Auth probe returned: " + authErr.message);
+        }
+      }
+
+      // ============================================
+      // 2. TEST FIRESTORE DATABASE
+      // ============================================
+      const iconFirestore = qs("#icon-firestore");
+      const msgFirestore = qs("#msg-firestore");
+      iconFirestore.className = "test-icon status-running";
+      iconFirestore.innerHTML = '<i class="fa-solid fa-spinner"></i>';
+      msgFirestore.textContent = "Writing test report to Cloud Firestore 'reports' collection...";
+
+      let firestoreSuccess = false;
+
+      try {
+        const testReportPayload = {
+          itemName: "Cloud Verification Item",
+          category: "Electronics",
+          reportType: "found",
+          description: "Automated test item verifying live Firebase connection from localhost.",
+          location: "CampusFind Cloud Test Suite",
+          incidentDate: new Date().toISOString().split("T")[0],
+          imageURL: "",
+          status: "active",
+          moderationStatus: "approved",
+          createdAt: serverTimestamp(),
+          isTestRecord: true
+        };
+
+        log("Writing document to Firestore collection 'reports'...");
+        // 8-second timeout so it never hangs if Firestore is not created yet
+        const addDocWithTimeout = Promise.race([
+          addDoc(collection(db, "reports"), testReportPayload),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout: Cloud Firestore Database not created yet in Firebase Console")), 8000))
+        ]);
+
+        const docRef = await addDocWithTimeout;
+        log("Document created with ID: " + docRef.id);
+
+        iconFirestore.className = "test-icon status-success";
+        iconFirestore.innerHTML = '<i class="fa-solid fa-check"></i>';
+        msgFirestore.innerHTML = `<strong style="color:var(--success)">Firestore connected! Document ID: ${docRef.id}</strong>`;
+        firestoreSuccess = true;
+      } catch (firestoreErr) {
+        console.error("Firestore test failed:", firestoreErr);
+        iconFirestore.className = "test-icon status-failed";
+        iconFirestore.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+
+        let hint = firestoreErr.message;
+        if (firestoreErr.code === "permission-denied") {
+          hint = `Permission denied by Rules. Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/firestore/rules" target="_blank" style="text-decoration:underline; font-weight:bold;">Firebase Console &gt; Firestore &gt; Rules</a>. Make sure you are signed in and the file is a JPEG, PNG or WebP under 5 MB (see <code>firebase/storage.rules</code>). Do not open the rules to everyone.`;
+        } else if (firestoreErr.message.includes("Timeout") || firestoreErr.code === "unavailable") {
+          hint = `Firestore not created yet. Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/firestore" target="_blank" style="text-decoration:underline; font-weight:bold; color:var(--secondary);">Firebase Console &gt; Firestore Database</a> &rarr; click <strong>"Create database"</strong> &rarr; select "Start in test mode".`;
+        }
+        msgFirestore.innerHTML = `<span style="color:var(--danger)">${hint}</span>`;
+        log("ERROR in Firestore: " + firestoreErr.message);
+      }
+
+      // ============================================
+      // 3. TEST FIREBASE STORAGE
+      // ============================================
+      let fileToUpload = chosenFile;
+      if (!fileToUpload) {
+        log("No image selected, generating test canvas image (PNG)...");
+        fileToUpload = await getSampleImageBlob();
+      }
+
+      const iconStorage = qs("#icon-storage");
+      const msgStorage = qs("#msg-storage");
+      iconStorage.className = "test-icon status-running";
+      iconStorage.innerHTML = '<i class="fa-solid fa-spinner"></i>';
+      msgStorage.textContent = "Optimizing and uploading image to Firebase Storage...";
+
+      let uploadedDownloadUrl = "";
+      let storageSuccess = false;
+
+      try {
+        log(`Original photo size: ${(fileToUpload.size / 1024).toFixed(0)} KB`);
+        log("Applying fast client-side optimization...");
+        const readyFile = await compressImage(fileToUpload);
+        log(`Optimized photo size: ${(readyFile.size / 1024).toFixed(0)} KB (Ready for fast cloud upload!)`);
+
+        // Must be inside the signed-in user's own folder to satisfy storage.rules (test_uploads was removed).
+        const fileName = `reports/${auth.currentUser ? auth.currentUser.uid : "not-signed-in"}/verify_${Date.now()}.jpg`;
+        const storageRef = ref(storage, fileName);
+        log("Uploading bytes to Storage reference: " + fileName);
+
+        const uploadResult = await uploadBytes(storageRef, readyFile);
+        log("Upload confirmed by Firebase Storage server!");
+
+        uploadedDownloadUrl = await getDownloadURL(uploadResult.ref);
+        log("Retrieved public download URL: " + uploadedDownloadUrl);
+
+        iconStorage.className = "test-icon status-success";
+        iconStorage.innerHTML = '<i class="fa-solid fa-check"></i>';
+        msgStorage.innerHTML = '<strong style="color:var(--success)">Photo successfully stored in Firebase Storage!</strong>';
+
+        qs("#storage-uploaded-img").src = uploadedDownloadUrl;
+        qs("#storage-download-link").href = uploadedDownloadUrl;
+        qs("#storage-preview-box").style.display = "block";
+        storageSuccess = true;
+      } catch (storageErr) {
+        console.error("Storage test failed:", storageErr);
+        iconStorage.className = "test-icon status-failed";
+        iconStorage.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        
+        let hint = storageErr.message;
+        if (storageErr.code === "storage/unauthorized") {
+          hint = `Permission denied by Rules. Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/storage/rules" target="_blank" style="text-decoration:underline; font-weight:bold;">Firebase Console &gt; Storage &gt; Rules</a> and set <code>allow read, write: if true;</code> for testing.`;
+        } else if (storageErr.code === "storage/retry-limit-exceeded" || storageErr.code === "storage/bucket-not-found" || storageErr.message.includes("does not exist") || storageErr.message.includes("retry time")) {
+          hint = `Storage Bucket not initialized yet. Open <a href="https://console.firebase.google.com/project/com-example-myapplicatio-88c23/storage" target="_blank" style="text-decoration:underline; font-weight:bold; color:var(--secondary);">Firebase Console &gt; Storage</a> &rarr; click <strong>"Get started"</strong> &rarr; choose "Start in test mode" &rarr; Done.`;
+        }
+        msgStorage.innerHTML = `<span style="color:var(--danger)">${hint}</span>`;
+        log("ERROR in Storage: " + storageErr.message);
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Run Test Again';
+
+      if (authSuccess && storageSuccess && firestoreSuccess) {
+        qs("#firebase-console-shortcuts").style.display = "block";
+      }
+    };
+  </script>
+</body>
+</html>

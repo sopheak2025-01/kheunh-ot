@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Lost Item | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link active"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <main class="page-wrapper" style="max-width: 820px;">
+    <div class="page-header">
+      <div class="page-header-text">
+        <span class="badge badge-lost" style="margin-bottom: 0.5rem;"><i class="fa-solid fa-arrow-trend-down"></i> MISSING BELONGING</span>
+        <h1>Report a Lost Item</h1>
+        <p>Provide details about your missing item so campus members can help you locate it.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form id="report-lost-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lost-name">Item Name <span class="required">*</span></label>
+            <input type="text" id="lost-name" class="form-control" required placeholder="e.g. Silver 13-inch MacBook Air" maxlength="80">
+          </div>
+
+          <div class="form-group">
+            <label for="lost-category">Category <span class="required">*</span></label>
+            <select id="lost-category" class="form-control" required>
+              <option value="">Select a category</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Phones and tablets">Phones and tablets</option>
+              <option value="Wallets and purses">Wallets and purses</option>
+              <option value="Bags and backpacks">Bags and backpacks</option>
+              <option value="Books and documents">Books and documents</option>
+              <option value="Keys">Keys</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Jewelry">Jewelry</option>
+              <option value="Student ID cards">Student ID cards</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="lost-desc">Description &amp; Key Details <span class="required">*</span></label>
+          <textarea id="lost-desc" class="form-control" rows="4" required placeholder="Describe appearance, color, brand, stickers, scratches, or contents inside..." maxlength="600"></textarea>
+          <small class="form-help">Do not include private passwords or security codes in public descriptions.</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lost-location">Last Seen Location <span class="required">*</span></label>
+            <input type="text" id="lost-location" class="form-control" required placeholder="e.g. Main Library, 2nd floor study pod" maxlength="100">
+          </div>
+
+          <div class="form-group">
+            <label for="lost-date">Date Lost <span class="required">*</span></label>
+            <input type="date" id="lost-date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="lost-contact">Safe Contact Preference <span class="required">*</span></label>
+            <select id="lost-contact" class="form-control" required>
+              <option value="In-App Notification &amp; Campus Email">In-App Notification &amp; Campus Email</option>
+              <option value="Campus Security Helpdesk">Campus Security Helpdesk Drop-off</option>
+              <option value="Direct Message">Direct Message through Admin</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="lost-notes">Additional Notes (Optional)</label>
+            <input type="text" id="lost-notes" class="form-control" placeholder="e.g. Reward offered / urgent for final exams">
+          </div>
+        </div>
+
+        <!-- Photo Upload Dropzone -->
+        <div class="form-group">
+          <label>Photo (Optional, max 5 MB)</label>
+          <div class="file-dropzone" id="lost-dropzone">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p><strong>Click to browse</strong> or drag and drop a photo</p>
+            <small style="color:var(--text-muted)">Supports JPG, PNG, WebP or GIF (Up to 5 MB)</small>
+            <input type="file" id="lost-file-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
+          </div>
+          <div id="lost-preview-container" class="preview-container" style="display: none;">
+            <img id="lost-img-preview" class="preview-thumbnail" alt="Selected preview">
+            <div>
+              <p id="lost-preview-name" style="font-size:0.85rem; font-weight:600;"></p>
+              <button type="button" id="lost-remove-photo" class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fca5a5;">
+                <i class="fa-solid fa-trash"></i> Remove Photo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+          <a href="dashboard.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" id="lost-submit-btn" class="btn btn-danger btn-lg">
+            <i class="fa-solid fa-paper-plane"></i> Publish Lost Item Report
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuth } from "./js/auth.js";
+    import { createReport } from "./js/reports.js";
+    import { validateImageFile } from "./js/validation.js";
+    import { qs, showToast } from "./js/utils.js";
+    import { populateCategorySelect } from "./js/categories.js";
+
+    let selectedFile = null;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user } = await requireAuth();
+      await populateCategorySelect(qs("#lost-category"));
+
+      // Today as default date
+      qs("#lost-date").value = new Date().toISOString().split("T")[0];
+
+      // Photo upload triggers
+      const dropzone = qs("#lost-dropzone");
+      const fileInput = qs("#lost-file-input");
+      const previewContainer = qs("#lost-preview-container");
+      const imgPreview = qs("#lost-img-preview");
+      const previewName = qs("#lost-preview-name");
+      const removeBtn = qs("#lost-remove-photo");
+
+      dropzone.onclick = () => fileInput.click();
+      fileInput.onchange = () => handleFile(fileInput.files[0]);
+
+      // Drag and Drop event handlers
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) {
+          e.dataTransfer.dropEffect = "copy";
+        }
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add("dragover");
+      });
+
+      ["dragleave", "dragend"].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("dragover");
+        let file = null;
+        if (e.dataTransfer) {
+          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            file = e.dataTransfer.files[0];
+          } else if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+            const item = e.dataTransfer.items[0];
+            if (item.kind === "file") {
+              file = item.getAsFile();
+            }
+          }
+        }
+        if (file) {
+          handleFile(file);
+        }
+      });
+
+      // Prevent accidental browser navigation when dropping file outside dropzone
+      window.addEventListener("dragover", e => { e.preventDefault(); });
+      window.addEventListener("drop", e => { e.preventDefault(); });
+
+      function handleFile(file) {
+        if (!file) return;
+        const check = validateImageFile(file, 5);
+        if (!check.valid) {
+          showToast(check.error, "danger");
+          fileInput.value = "";
+          return;
+        }
+        selectedFile = file;
+        // Instant visual preview using URL.createObjectURL (0ms latency)
+        if (imgPreview._blobUrl) {
+          URL.revokeObjectURL(imgPreview._blobUrl);
+        }
+        const blobUrl = URL.createObjectURL(file);
+        imgPreview._blobUrl = blobUrl;
+        imgPreview.src = blobUrl;
+        previewName.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+        previewContainer.style.display = "flex";
+      }
+
+      removeBtn.onclick = () => {
+        if (imgPreview._blobUrl) {
+          URL.revokeObjectURL(imgPreview._blobUrl);
+          imgPreview._blobUrl = null;
+        }
+        selectedFile = null;
+        fileInput.value = "";
+        previewContainer.style.display = "none";
+      };
+
+      // Form submission
+      const form = qs("#report-lost-form");
+      const submitBtn = qs("#lost-submit-btn");
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<div class="spinner spinner-light"></div> Optimizing photo & uploading...';
+
+        try {
+          const reportData = {
+            itemName: qs("#lost-name").value,
+            category: qs("#lost-category").value,
+            description: qs("#lost-desc").value,
+            reportType: "lost",
+            location: qs("#lost-location").value,
+            incidentDate: qs("#lost-date").value,
+            contactPreference: qs("#lost-contact").value,
+            additionalNotes: qs("#lost-notes").value
+          };
+
+          const newReport = await createReport(reportData, selectedFile, user);
+          showToast("Lost item report successfully published to Firebase!", "success");
+          setTimeout(() => {
+            window.location.href = `item-details.html?id=${newReport.id}`;
+          }, 600);
+        } catch (err) {
+          console.error("Report submission failed:", err);
+          showToast("Failed to submit report: " + err.message, "danger");
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Lost Item Report';
+        }
+      };
+    });
+  </script>
+  <script>
+    // Incident date cannot be in the future (local date)
+    document.querySelectorAll('input[type="date"]').forEach(function (i) {
+      var d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      i.max = d.toISOString().slice(0, 10);
+    });
+  </script>
+</body>
+</html>

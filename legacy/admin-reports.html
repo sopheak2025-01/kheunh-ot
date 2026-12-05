@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Reports | Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7e22ce, #9333ea);"><i class="fa-solid fa-shield-halved"></i></div>
+        <span>Campus<span>Admin</span></span>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+        <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-user"></i> Student View</a>
+      </nav>
+      <div class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Admin Management</span>
+        <a href="admin.html" class="sidebar-link"><i class="fa-solid fa-chart-pie"></i> Platform Overview</a>
+        <a href="admin-reports.html" class="sidebar-link active"><i class="fa-solid fa-list-check"></i> Manage Reports</a>
+        <a href="admin-claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Review Claims</a>
+        <a href="admin-users.html" class="sidebar-link"><i class="fa-solid fa-users-gear"></i> User Accounts</a>
+        <a href="admin-categories.html" class="sidebar-link"><i class="fa-solid fa-tags"></i> Item Categories</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="adm-rep-logout" class="btn btn-outline btn-sm" style="width: 100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Campus Reports Moderation</h1>
+            <p>Review, approve, hide, or delete community posts.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3 class="table-title">All Reports</h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="adm-mod-filter" class="form-control" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                <option value="all">All Moderation Status</option>
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+                <option value="hidden">Hidden</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Item Title</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Reporter</th>
+                  <th>Date</th>
+                  <th>Moderation</th>
+                  <th>Item Status</th>
+                  <th style="text-align: right;">Moderate</th>
+                </tr>
+              </thead>
+              <tbody id="adm-reports-tbody">
+                <tr><td colspan="8" style="text-align: center; padding: 2rem;"><div class="spinner"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireStaff, logoutUser } from "./js/auth.js";
+    import { updateReportModeration } from "./js/admin.js";
+    import { deleteReport, updateReport } from "./js/reports.js";
+    import { db } from "./js/firebase-config.js";
+    import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { qs, formatDate, escapeHTML, showToast, openModal } from "./js/utils.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user } = await requireStaff();
+      qs("#adm-rep-logout").onclick = () => logoutUser();
+
+      let reports = [];
+      const tbody = qs("#adm-reports-tbody");
+      const filterSelect = qs("#adm-mod-filter");
+
+      async function fetchReports() {
+        const snap = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc")));
+        reports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        render();
+      }
+
+      function render() {
+        const filter = filterSelect.value;
+        const filtered = reports.filter(r => filter === "all" || (r.moderationStatus || "approved") === filter);
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2.5rem;color:var(--text-muted);">No reports match this filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(r => `
+          <tr>
+            <td><a href="item-details.html?id=${r.id}" style="font-weight:700;">${escapeHTML(r.itemName)}</a></td>
+            <td><span class="badge ${r.reportType === 'lost' ? 'badge-lost' : 'badge-found'}">${r.reportType}</span></td>
+            <td>${escapeHTML(r.category)}</td>
+            <td>${escapeHTML(r.userName || r.userEmail || "Student")}</td>
+            <td>${formatDate(r.incidentDate || r.createdAt)}</td>
+            <td><span class="badge badge-admin">${escapeHTML(r.moderationStatus || "approved")}</span></td>
+            <td><span class="badge ${r.status === 'resolved' ? 'badge-resolved' : 'badge-pending'}">${escapeHTML(r.status || "active")}</span></td>
+            <td class="actions">
+              <div class="action-btn-group">
+                <button class="btn btn-outline btn-sm btn-mod-approve" data-id="${r.id}" title="Approve"><i class="fa-solid fa-check" style="color:var(--success);"></i></button>
+                <button class="btn btn-outline btn-sm btn-mod-hide" data-id="${r.id}" title="Hide"><i class="fa-solid fa-eye-slash" style="color:var(--warning);"></i></button>
+                <button class="btn btn-danger btn-sm btn-mod-delete" data-id="${r.id}" data-img="${r.imagePath || ""}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll(".btn-mod-approve").forEach(b => {
+          b.onclick = async () => {
+            await updateReportModeration(user, b.dataset.id, "approved");
+            showToast("Report approved.", "success");
+            await fetchReports();
+          };
+        });
+
+        tbody.querySelectorAll(".btn-mod-hide").forEach(b => {
+          b.onclick = async () => {
+            await updateReportModeration(user, b.dataset.id, "hidden");
+            showToast("Report hidden from public browse.", "info");
+            await fetchReports();
+          };
+        });
+
+        tbody.querySelectorAll(".btn-mod-delete").forEach(b => {
+          b.onclick = () => {
+            openModal({
+              title: "Permanent Removal",
+              content: "<p>Permanently remove this report and its storage assets?</p>",
+              confirmText: "Delete",
+              onConfirm: async () => {
+                await deleteReport(b.dataset.id, b.dataset.img);
+                showToast("Report deleted permanently.", "danger");
+                await fetchReports();
+              }
+            });
+          };
+        });
+      }
+
+      filterSelect.onchange = render;
+      await fetchReports();
+    });
+  </script>
+</body>
+</html>

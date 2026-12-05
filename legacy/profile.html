@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Settings | CampusFind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+        <span>Campus<span>Find</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="browse.html" class="nav-link"><i class="fa-solid fa-compass"></i> Browse Items</a>
+        <a href="report-lost.html" class="nav-link"><i class="fa-solid fa-circle-question"></i> Report Lost</a>
+        <a href="report-found.html" class="nav-link"><i class="fa-solid fa-hand-holding-hand"></i> Report Found</a>
+      </nav>
+
+      <div class="nav-actions"></div>
+      <button class="mobile-nav-toggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" id="prof-sidebar-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="prof-sidebar-name">Student</div>
+          <div class="sidebar-user-role">Student</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-section-title">Menu</span>
+        <a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="my-reports.html" class="sidebar-link"><i class="fa-solid fa-folder-open"></i> My Reports</a>
+        <a href="claims.html" class="sidebar-link"><i class="fa-solid fa-handshake"></i> Ownership Claims</a>
+        <a href="notifications.html" class="sidebar-link"><i class="fa-regular fa-bell"></i> Notifications</a>
+        <a href="profile.html" class="sidebar-link active"><i class="fa-regular fa-user"></i> Profile Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="prof-logout-btn" class="btn btn-outline btn-sm" style="width: 100%;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="dashboard-main">
+      <div class="dashboard-container" style="max-width: 720px;">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1>Profile &amp; Account Settings</h1>
+            <p>Manage your campus identity, security credentials, and preferences.</p>
+          </div>
+        </div>
+
+        <!-- Personal Info Card -->
+        <div class="form-card" style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem;">Personal Information</h3>
+          <form id="profile-info-form">
+            <div class="form-group">
+              <label for="prof-email">Campus Email</label>
+              <input type="email" id="prof-email" class="form-control" disabled style="background: var(--bg-alt); cursor: not-allowed;">
+              <small class="form-help">Email cannot be changed directly for university identity verification.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="prof-name">Display Name <span class="required">*</span></label>
+              <input type="text" id="prof-name" class="form-control" required maxlength="60">
+            </div>
+
+            <div class="form-group">
+              <label>Account Role</label>
+              <div id="prof-role-badge"></div>
+            </div>
+
+            <button type="submit" id="prof-save-btn" class="btn btn-primary" style="margin-top: 0.5rem;">
+              <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+            </button>
+          </form>
+        </div>
+
+        <!-- Security / Password Card -->
+        <div class="form-card" style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem;">Change Password</h3>
+          <form id="profile-password-form">
+            <div class="form-group">
+              <label for="prof-new-pass">New Password <span class="required">*</span></label>
+              <input type="password" id="prof-new-pass" class="form-control" required placeholder="Minimum 8 characters" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="prof-confirm-pass">Confirm New Password <span class="required">*</span></label>
+              <input type="password" id="prof-confirm-pass" class="form-control" required placeholder="Re-enter new password" autocomplete="new-password">
+            </div>
+            <button type="submit" id="prof-pass-btn" class="btn btn-outline" style="margin-top: 0.5rem;">
+              <i class="fa-solid fa-key"></i> Update Password
+            </button>
+          </form>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="form-card" style="border-color: #fecaca; background-color: #fffafb;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--danger); margin-bottom: 0.5rem;">Account Removal</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Permanently delete your profile and account information from CampusFind.
+          </p>
+          <button id="btn-delete-account" class="btn btn-danger btn-sm">
+            <i class="fa-solid fa-user-xmark"></i> Delete My Account
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "./js/auth.js";
+    import { updateAccountProfile, changePassword, deleteAccount } from "./js/profile.js";
+    import { qs, showToast, openModal } from "./js/utils.js";
+    import { validatePassword } from "./js/validation.js";
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { user, profile } = await requireAuth();
+
+      qs("#prof-sidebar-name").textContent = profile.displayName || "Student";
+      qs("#prof-sidebar-avatar").textContent = (profile.displayName || "U").charAt(0).toUpperCase();
+      qs("#prof-logout-btn").onclick = () => logoutUser();
+
+      qs("#prof-email").value = user.email || "";
+      qs("#prof-name").value = profile.displayName || "";
+      
+      const roleBadge = qs("#prof-role-badge");
+      if (profile.role === "admin") {
+        roleBadge.innerHTML = '<span class="badge badge-admin">Administrator</span>';
+      } else {
+        roleBadge.innerHTML = '<span class="badge badge-approved">Student / Campus Member</span>';
+      }
+
+      // Profile form
+      qs("#profile-info-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const newName = qs("#prof-name").value.trim();
+        if (!newName) return;
+
+        const btn = qs("#prof-save-btn");
+        btn.disabled = true;
+        try {
+          await updateAccountProfile(newName);
+          showToast("Profile updated successfully!", "success");
+          qs("#prof-sidebar-name").textContent = newName;
+        } catch (err) {
+          showToast("Update failed: " + err.message, "danger");
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // Password form
+      qs("#profile-password-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const newPass = qs("#prof-new-pass").value;
+        const confirmPass = qs("#prof-confirm-pass").value;
+
+        if (!validatePassword(newPass)) {
+          showToast("Password must be at least 8 characters.", "danger");
+          return;
+        }
+        if (newPass !== confirmPass) {
+          showToast("Passwords do not match.", "danger");
+          return;
+        }
+
+        const btn = qs("#prof-pass-btn");
+        btn.disabled = true;
+        try {
+          await changePassword(newPass);
+          showToast("Password changed successfully!", "success");
+          qs("#profile-password-form").reset();
+        } catch (err) {
+          showToast("Could not update password: " + err.message, "danger");
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // Delete account
+      qs("#btn-delete-account").onclick = () => {
+        openModal({
+          title: "Delete Account",
+          content: `<p>Are you sure you want to delete your CampusFind account? Your reports, photos and notifications will be permanently removed.</p>
+            <div class="form-group" style="margin-top:1rem;">
+              <label for="del-pass">Confirm your password</label>
+              <input type="password" id="del-pass" class="form-control" autocomplete="current-password">
+            </div>`,
+          confirmText: "Delete Account",
+          onConfirm: async () => {
+            try {
+              await deleteAccount(qs("#del-pass").value);
+              showToast("Account deleted.", "info");
+              window.location.href = "index.html";
+            } catch (err) {
+              const wrongPass = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password";
+              showToast(wrongPass ? "Incorrect password. Your account was not deleted." : (err.message || "Could not delete the account."), "danger");
+            }
+          }
+        });
+      };
+    });
+  </script>
+</body>
+</html>
