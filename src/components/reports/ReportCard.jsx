@@ -8,15 +8,15 @@ export default function ReportCard({ report }) {
   const imgSrc = safeImageURL(report.imageURL, "card") || categoryImage(report.category);
   const statusBadge = report.status === "resolved"
     ? <span className="badge badge-resolved">Returned</span>
-    : report.status === "claimed" ? <span className="badge badge-pending">Claimed</span> : null;
+    : report.status === "claimed" ? <span className="badge badge-pending">Owner Verified</span> : null;
 
   return (
     <article className="item-card">
-      <div className="item-card-media">
-        <img src={imgSrc} alt={report.itemName} loading="lazy" />
+      <Link to={itemPath(report.id)} className="item-card-media" tabIndex={-1} aria-hidden="true">
+        <img src={imgSrc} alt="" loading="lazy" />
         <div className="item-card-type-badge"><TypeBadge type={report.reportType} withIcon /></div>
         {statusBadge && <div className="item-card-status-badge">{statusBadge}</div>}
-      </div>
+      </Link>
       <div className="item-card-body">
         <span className="item-card-category">{report.category}</span>
         <h3 className="item-card-title">{report.itemName}</h3>

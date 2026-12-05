@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Modal from "../components/ui/Modal";
+import ImageLightbox from "../components/ui/ImageLightbox";
 import { TypeBadge, ClaimStatusBadge } from "../components/ui/Badges";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { useAuth } from "../context/AuthContext";
@@ -183,6 +184,7 @@ export default function ItemDetails() {
   const { user, profile } = useAuth();
   const { data: report, loading, error, reload } = useLoader(() => getReportById(id), [id]);
   const [modal, setModal] = useState(null); // "claim" | "flag" | "delete" | null
+  const [previewOpen, setPreviewOpen] = useState(false);
   const { data: myClaim, reload: reloadMyClaim } = useLoader(
     () => (user ? getMyClaimForReport(user.uid, id).catch(() => null) : null),
     [user?.uid, id],
@@ -220,6 +222,7 @@ export default function ItemDetails() {
     );
   }
 
+  const photoSrc = safeImageURL(report.imageURL) || categoryImage(report.category);
   const canManage = !!user && (user.uid === report.userId || isAdmin(profile));
   const resolved = report.status === "resolved";
   const ownerVerified = report.status === "claimed"; // a claim was approved
@@ -264,13 +267,16 @@ export default function ItemDetails() {
 
       <div className="details-card-wrap">
         <div>
-          <div className="details-photo" style={{ borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--bg-alt)", display: "grid", placeItems: "center", border: "1px solid var(--border)" }}>
-            <img
-              src={safeImageURL(report.imageURL) || categoryImage(report.category)}
-              alt={report.itemName}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          </div>
+          <button
+            type="button"
+            className="details-photo"
+            onClick={() => setPreviewOpen(true)}
+            aria-label={`View full photo of ${report.itemName}`}
+            style={{ "--photo": `url("${photoSrc}")` }}
+          >
+            <img src={photoSrc} alt={report.itemName} />
+            <span className="details-photo-hint"><i className="fa-solid fa-magnifying-glass-plus" /> Click to enlarge</span>
+          </button>
           {report.photoCredit?.source?.startsWith("https://commons.wikimedia.org/") && (
             <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.5rem" }}>
               Sample photo: {report.photoCredit.author}, {report.photoCredit.license},{" "}
@@ -344,6 +350,8 @@ export default function ItemDetails() {
       </div>
 
       {staff && report.reportType === "found" && <ItemClaimsPanel reportId={report.id} claims={itemClaims} loading={claimsLoading} />}
+
+      {previewOpen && <ImageLightbox src={photoSrc} alt={report.itemName} onClose={() => setPreviewOpen(false)} />}
 
       {modal === "claim" && <ClaimModal report={report} user={user} onClose={() => setModal(null)} onSubmitted={reloadMyClaim} />}
       {modal === "flag" && <FlagModal report={report} user={user} onClose={() => setModal(null)} />}
