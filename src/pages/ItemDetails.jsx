@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Modal from "../components/ui/Modal";
 import ImageLightbox from "../components/ui/ImageLightbox";
+import BackButton from "../components/ui/BackButton";
 import { TypeBadge, ClaimStatusBadge } from "../components/ui/Badges";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { useAuth } from "../context/AuthContext";
@@ -261,9 +262,7 @@ export default function ItemDetails() {
 
   return (
     <main className="page-wrapper">
-      <div style={{ marginBottom: "1.5rem" }}>
-        <Link to="/browse" className="btn btn-outline btn-sm">&larr; Back to Browse</Link>
-      </div>
+      <BackButton fallback="/browse" />
 
       <div className="details-card-wrap">
         <div>

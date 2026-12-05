@@ -1310,3 +1310,93 @@ button, input, select, textarea {
   gap: 0.4rem;
   flex-wrap: wrap;
 }
+
+/* ---------- In-app Back button (big, labelled, easy to tap) ---------- */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;              /* comfortable thumb target */
+  margin-bottom: 1.25rem;
+  padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+  border: 1.5px solid #bfdbfe;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.back-button-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease;
+}
+
+.back-button:hover {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.back-button:hover .back-button-icon {
+  transform: translateX(-3px);
+}
+
+.back-button:active {
+  transform: scale(0.97);
+}
+
+.back-button:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* Login / Register header: Back on the left, logo centred */
+.auth-header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  min-height: 84px;
+}
+
+.auth-header .auth-back {
+  position: absolute;
+  left: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+}
+
+.auth-header .auth-back:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
+@media (max-width: 480px) {
+  .auth-header {
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .auth-header .auth-back {
+    position: static;
+    transform: none;
+    align-self: flex-start;
+  }
+
+  .auth-header .auth-back:active {
+    transform: scale(0.97);
+  }
+}

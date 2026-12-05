@@ -10,6 +10,7 @@ import { todayISO } from "../lib/format";
 import { itemPath } from "../lib/links";
 import { createReport } from "../services/reports";
 import { describeError } from "../lib/firebaseErrors";
+import BackButton from "../components/ui/BackButton";
 
 /** Everything that differs between the "lost" and "found" forms. */
 const VARIANTS = {
@@ -102,6 +103,7 @@ export default function ReportItem({ type }) {
 
   return (
     <main className="page-wrapper" style={{ maxWidth: 820 }}>
+      <BackButton fallback="/dashboard" />
       <div className="page-header">
         <div className="page-header-text">
           {v.badge}

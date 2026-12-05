@@ -3,6 +3,7 @@ import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import BrandLogo from "./BrandLogo";
 import Sidebar from "./Sidebar";
+import BackButton from "../ui/BackButton";
 
 /** Public pages: header, content, footer. */
 export function PublicLayout() {
@@ -19,7 +20,8 @@ export function PublicLayout() {
 export function AuthLayout() {
   return (
     <div style={{ backgroundColor: "var(--bg-alt)", display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-      <header style={{ padding: "1.5rem", textAlign: "center" }}>
+      <header className="auth-header">
+        <BackButton fallback="/" className="auth-back" />
         <BrandLogo style={{ justifyContent: "center" }} />
       </header>
       <main style={{ flex: 1, display: "grid", placeItems: "center", padding: "1.5rem" }}>
