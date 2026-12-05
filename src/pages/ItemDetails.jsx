@@ -165,9 +165,9 @@ export default function ItemDetails() {
         <Link to="/browse" className="btn btn-outline btn-sm">&larr; Back to Browse</Link>
       </div>
 
-      <div className="details-card-wrap" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.5rem", background: "white", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "2.5rem", boxShadow: "var(--shadow-sm)" }}>
+      <div className="details-card-wrap">
         <div>
-          <div style={{ height: 380, borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--bg-alt)", display: "grid", placeItems: "center", border: "1px solid var(--border)" }}>
+          <div className="details-photo" style={{ borderRadius: "var(--radius-md)", overflow: "hidden", background: "var(--bg-alt)", display: "grid", placeItems: "center", border: "1px solid var(--border)" }}>
             <img
               src={safeImageURL(report.imageURL) || categoryImage(report.category)}
               alt={report.itemName}
@@ -183,7 +183,7 @@ export default function ItemDetails() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", marginBottom: "0.75rem" }}>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap", marginBottom: "0.75rem" }}>
             <TypeBadge type={report.reportType} withIcon long />
             <span className="badge badge-approved">{report.category}</span>
             {resolved
@@ -204,7 +204,7 @@ export default function ItemDetails() {
             <p style={{ color: "var(--text-main)", lineHeight: 1.7, fontSize: "1rem" }}>{report.description}</p>
           </div>
 
-          <div style={{ background: "var(--bg-main)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "1.25rem", marginBottom: "2rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div style={{ background: "var(--bg-main)", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", padding: "1.25rem", marginBottom: "2rem" }} className="details-meta">
             <Meta label="Location">{report.location}</Meta>
             <Meta label="Date of Incident">{formatDate(report.incidentDate || report.createdAt)}</Meta>
             <Meta label="Reported By">{report.userName || "Campus Member"}</Meta>

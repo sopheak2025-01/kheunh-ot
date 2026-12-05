@@ -19,7 +19,7 @@ export default function Contact() {
         <p style={{ color: "var(--text-muted)" }}>Reach out to the University Lost &amp; Found Coordinator or Campus Safety Desk.</p>
       </div>
 
-      <div className="form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2.5rem", alignItems: "flex-start" }}>
+      <div className="contact-grid">
         <div className="form-card">
           <h3 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "1rem", color: "var(--text-main)" }}>Send an Inquiry</h3>
           <form onSubmit={handleSubmit}>

@@ -29,18 +29,19 @@ function HeroSearch() {
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); navigate(`/browse?q=${encodeURIComponent(term.trim())}`); }}
+      className="hero-search"
       style={{ maxWidth: 620, margin: "0 auto 2.5rem", display: "flex", gap: "0.5rem", background: "white", padding: "0.5rem", borderRadius: "var(--radius-lg)", boxShadow: "var(--shadow-lg)" }}
     >
       <input
         type="text"
         className="form-control"
         placeholder="Search by item name, location, or keyword..."
-        style={{ border: "none", boxShadow: "none" }}
+        style={{ border: "none", boxShadow: "none", minWidth: 0 }}
         value={term}
         onChange={(e) => setTerm(e.target.value)}
       />
       <button type="submit" className="btn btn-primary btn-lg" style={{ flexShrink: 0 }}>
-        <i className="fa-solid fa-magnifying-glass" /> Search
+        <i className="fa-solid fa-magnifying-glass" /> <span className="btn-text">Search</span>
       </button>
     </form>
   );
@@ -72,12 +73,12 @@ export default function Home() {
 
   return (
     <main>
-      <section className="hero-section" style={{ background: "linear-gradient(135deg, #1e3a8a, #172554)", color: "white", padding: "5rem 1.5rem", textAlign: "center" }}>
+      <section className="hero-section" style={{ background: "linear-gradient(135deg, #1e3a8a, #172554)", color: "white", textAlign: "center" }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
           <span className="badge" style={{ background: "rgba(255,255,255,0.15)", color: "#fef08a", marginBottom: "1.25rem", fontSize: "0.85rem", padding: "0.4rem 1rem" }}>
             <i className="fa-solid fa-university" /> OFFICIAL UNIVERSITY COMMUNITY SERVICE
           </span>
-          <h1 style={{ fontSize: "3rem", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, marginBottom: "1.25rem" }}>
+          <h1 className="hero-title" style={{ fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, marginBottom: "1.25rem" }}>
             Lost something on campus?<br /><span style={{ color: "#fbbf24" }}>Let's get it back to you.</span>
           </h1>
           <p style={{ fontSize: "1.15rem", color: "#cbd5e1", maxWidth: 640, margin: "0 auto 2.5rem", lineHeight: 1.6 }}>
@@ -93,7 +94,7 @@ export default function Home() {
       </section>
 
       <section style={{ background: "white", borderBottom: "1px solid var(--border)", padding: "2rem 1.5rem" }}>
-        <div className="stats-banner" style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1.5rem", textAlign: "center" }}>
+        <div className="stats-banner">
           {STAT_TILES.map(([key, label, color]) => (
             <div key={key}>
               <div style={{ fontSize: "2.25rem", fontWeight: 800, color }}>{stats ? stats[key] : "–"}</div>
