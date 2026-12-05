@@ -12,12 +12,24 @@ import { itemPath } from "../../lib/links";
 import { getUserClaims, withdrawClaim, CLAIM_STATUS } from "../../services/claims";
 import { describeError } from "../../lib/firebaseErrors";
 
+const TABS = [
+  ["all", "All", () => true],
+  ["review", "In Review", c => c.status === CLAIM_STATUS.PENDING || c.status === CLAIM_STATUS.UNDER_REVIEW],
+  ["pickup", "Ready for Pickup", c => c.status === CLAIM_STATUS.APPROVED],
+  ["returned", "Returned to Me", c => c.status === CLAIM_STATUS.COMPLETED],
+  ["rejected", "Rejected", c => c.status === CLAIM_STATUS.REJECTED]
+];
+
 export default function Claims() {
   useDocumentTitle("Ownership Claims");
   const { user } = useAuth();
   const showToast = useToast();
   const { data: claims, loading, error, reload } = useLoader(() => getUserClaims(user.uid), [user.uid], []);
   const [toWithdraw, setToWithdraw] = useState(null);
+  const [tab, setTab] = useState("all");
+  const tabFilter = TABS.find(t => t[0] === tab)[2];
+  const shown = claims.filter(tabFilter);
+  const readyForPickup = claims.filter(c => c.status === CLAIM_STATUS.APPROVED);
 
   async function confirmWithdraw() {
     try {
@@ -39,9 +51,37 @@ export default function Claims() {
         <Link to="/browse?type=found" className="btn btn-primary btn-sm"><i className="fa-solid fa-magnifying-glass" /> Browse Found Items</Link>
       </div>
 
+      {readyForPickup.length > 0 && (
+        <div className="my-claim-panel" style={{ background: "#f0fdf4", marginBottom: "1.5rem" }}>
+          <strong style={{ display: "block", marginBottom: "0.5rem" }}>
+            <i className="fa-solid fa-circle-check" style={{ color: "var(--success)" }} /> Ready for pickup ({readyForPickup.length})
+          </strong>
+          {readyForPickup.map(c => (
+            <div key={c.id} style={{ fontSize: "0.9rem", marginTop: "0.35rem" }}>
+              <Link to={itemPath(c.reportId)} style={{ fontWeight: 700 }}>{c.reportTitle}</Link>
+              {" — "}<span style={{ color: "var(--text-sub)" }}>{c.adminNote || "Campus staff will contact you about the handover."}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="table-card">
         <div className="table-header">
           <h3 className="table-title">Claims History</h3>
+          <div className="filter-tabs" role="tablist">
+            {TABS.map(([key, label, fn]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                className={`btn btn-sm ${tab === key ? "btn-primary" : "btn-outline"}`}
+                onClick={() => setTab(key)}
+              >
+                {label} <span style={{ opacity: 0.75 }}>({claims.filter(fn).length})</span>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="table-responsive">
           <table className="data-table">
@@ -66,7 +106,10 @@ export default function Claims() {
                   </div>
                 </TableMessageRow>
               )}
-              {!loading && claims.map(c => (
+              {!loading && !error && claims.length > 0 && shown.length === 0 && (
+                <TableMessageRow colSpan={6}>No claims in this list.</TableMessageRow>
+              )}
+              {!loading && shown.map(c => (
                 <tr key={c.id}>
                   <td><Link to={itemPath(c.reportId)} style={{ fontWeight: 700 }}>{c.reportTitle || "Found Item"}</Link></td>
                   <td>{formatDate(c.createdAt)}</td>

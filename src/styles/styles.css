@@ -1175,3 +1175,10 @@ button, input, select, textarea {
   border-radius: var(--radius-md);
   padding: 1rem 1.1rem;
 }
+
+/* Small row of filter buttons (e.g. My Claims tabs) */
+.filter-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}

@@ -17,7 +17,7 @@ export function TypeBadge({ type, withIcon = false, long = false }) {
 
 const REPORT_STATUS = {
   active: ["badge-pending", "Active"],
-  claimed: ["badge-pending", "Claimed"],
+  claimed: ["badge-pending", "Owner Verified"],
   resolved: ["badge-resolved", "Returned"]
 };
 

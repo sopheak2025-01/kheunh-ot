@@ -89,7 +89,7 @@ function Browse() {
             <select className="form-control" aria-label="Status" {...bind("status")}>
               <option value="all">All Status</option>
               <option value="active">Active Only</option>
-              <option value="claimed">Claimed</option>
+              <option value="claimed">Owner Verified</option>
               <option value="resolved">Returned</option>
             </select>
           </div>

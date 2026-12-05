@@ -41,7 +41,7 @@ const ADMIN_SECTIONS = (profile) => [
           ["/admin", "fa-solid fa-chart-pie", "Platform Overview"],
           ["/admin/reports", "fa-solid fa-list-check", "Manage Reports"],
           ["/admin/claims", "fa-solid fa-handshake", "Review Claims"],
-          ["/admin/returned", "fa-solid fa-box-archive", "Returned Items"],
+          ["/admin/returned", "fa-solid fa-box-archive", "Claimed & Returned"],
           ["/admin/users", "fa-solid fa-users-gear", "User Accounts"],
           ["/admin/categories", "fa-solid fa-tags", "Item Categories"]
         ]

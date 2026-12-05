@@ -14,6 +14,7 @@ const FILTERS = {
   all: () => true,
   lost: r => r.reportType === "lost",
   found: r => r.reportType === "found",
+  claimed: r => r.status === "claimed",
   resolved: r => r.status === "resolved"
 };
 
@@ -62,6 +63,7 @@ export default function MyReports() {
             <option value="all">All Reports</option>
             <option value="lost">Lost Only</option>
             <option value="found">Found Only</option>
+            <option value="claimed">Owner Verified</option>
             <option value="resolved">Returned</option>
           </select>
         </div>
